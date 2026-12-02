@@ -20,7 +20,7 @@ This runs Node's built-in `node --test` (Node 18 or newer). It needs no `npm ins
 
 ## Link Bagikan
 
-The "Bagikan" button (shown once there is a Titik Tengah) shares or copies a link such as `…/tengahan/#v=1&t=-6.20881,106.84568&f=kafe`. It holds only the Titik Tengah and the filter, never a Lokasi Rumah or a Peserta name. Opening it shows a read-only view, and "Buat tengahan sendiri" goes back to the normal page. Format and rules: [docs/adr/0001-link-bagikan-format.md](docs/adr/0001-link-bagikan-format.md).
+The "Bagikan" button (shown once there is a Titik Tengah) shares or copies a link such as `…/tengahan/#v=1&t=-6.209,106.846&f=kafe`. It holds only the Titik Tengah and the filter, never a Lokasi Rumah or a Peserta name. Opening it shows a read-only view, and "Buat tengahan sendiri" goes back to the normal page. Format and rules: [docs/adr/0001-link-bagikan-format.md](docs/adr/0001-link-bagikan-format.md).
 
 ## Public address and deployment
 

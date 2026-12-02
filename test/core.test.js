@@ -87,14 +87,20 @@ test('teksWaktuTempuh shows "< 1 menit" for 0 and "± N menit" otherwise', () =>
 
 const BASE = 'https://karai-senju.github.io/tengahan/';
 
-test('Link Bagikan round-trips the Titik Tengah (5 decimals) and the filter', () => {
+test('Link Bagikan round-trips the Titik Tengah (3 decimals) and the filter', () => {
   const link = buatLinkBagikan(BASE, { lat: -6.2088123456, lon: 106.8456789 }, 'kafe');
-  assert.equal(link, `${BASE}#v=1&t=-6.20881,106.84568&f=kafe`);
-  assert.deepEqual(bacaLinkBagikan(new URL(link).hash), { ok: true, titikTengah: { lat: -6.20881, lon: 106.84568 }, filter: 'kafe' });
+  assert.equal(link, `${BASE}#v=1&t=-6.209,106.846&f=kafe`);
+  assert.deepEqual(bacaLinkBagikan(new URL(link).hash), { ok: true, titikTengah: { lat: -6.209, lon: 106.846 }, filter: 'kafe' });
 });
 
 test('buatLinkBagikan replaces an old hash and falls back to "semua" for an unknown filter', () => {
-  assert.equal(buatLinkBagikan(`${BASE}#v=1&t=1,2&f=kafe`, { lat: 1, lon: 2 }, 'mall'), `${BASE}#v=1&t=1.00000,2.00000&f=semua`);
+  assert.equal(buatLinkBagikan(`${BASE}#v=1&t=1,2&f=kafe`, { lat: 1, lon: 2 }, 'mall'), `${BASE}#v=1&t=1.000,2.000&f=semua`);
+});
+
+test('old 5-decimal links still read, and an inherited filter name like "constructor" falls back to "semua"', () => {
+  assert.deepEqual(bacaLinkBagikan('#v=1&t=-6.20881,106.84568&f=kafe').titikTengah, { lat: -6.20881, lon: 106.84568 });
+  assert.equal(bacaLinkBagikan('#v=1&t=-6.2,106.8&f=constructor').filter, 'semua');
+  assert.equal(buatLinkBagikan(BASE, { lat: 1, lon: 2 }, '__proto__'), `${BASE}#v=1&t=1.000,2.000&f=semua`);
 });
 
 test('a Link Bagikan never contains a Lokasi Rumah coordinate or a Peserta name', () => {

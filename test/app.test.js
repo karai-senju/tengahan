@@ -114,3 +114,10 @@ test('an app opened from a Link Bagikan is read-only: Titik Tengah and filter on
   app.setFilter('restoran');
   assert.deepEqual([state().filter, state().titikTengah], ['restoran', { lat: -6.2, lon: 106.8 }]);
 });
+
+test('setFilter ignores inherited property names like "constructor"', () => {
+  const app = createApp();
+  const state = watch(app);
+  app.setFilter('constructor');
+  assert.equal(state().filter, 'semua');
+});

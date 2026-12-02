@@ -14,7 +14,8 @@ const info = box.querySelector('.bagikan-info');
 const field = box.querySelector('.bagikan-link');
 
 let state;
-const tampilkan = (teks) => { info.textContent = teks; };
+let dariBagikan = false; // true while the info text was set by the share button
+const tampilkan = (teks, bagikan = false) => { info.textContent = teks; dariBagikan = bagikan; };
 
 async function bagikan() {
   const link = buatLinkBagikan(location.href, state.titikTengah, state.filter);
@@ -22,10 +23,10 @@ async function bagikan() {
   try {
     if (navigator.share) {
       await navigator.share({ title: 'Tengahan', text: 'Titik tengah dan tempat nongkrong kita:', url: link });
-      return tampilkan('Link dibagikan');
+      return tampilkan('Link dibagikan', true);
     }
     await navigator.clipboard.writeText(link);
-    return tampilkan('Link disalin');
+    return tampilkan('Link disalin', true);
   } catch (e) {
     if (e?.name === 'AbortError') return; // the person closed the share sheet
   }
@@ -33,21 +34,24 @@ async function bagikan() {
   field.value = link;
   field.hidden = false;
   field.select();
-  tampilkan('Salin link ini lalu tempel di grup WhatsApp.');
+  tampilkan('Salin link ini lalu tempel di grup WhatsApp.', true);
 }
 tombol.addEventListener('click', bagikan);
+
+onChange((next) => {
+  state = next;
+  if (next.readOnly) return;
+  tombol.hidden = !next.titikTengah;
+  if (!next.titikTengah) { field.hidden = true; if (dariBagikan) tampilkan(''); }
+});
 
 if (linkRusak) {
   history.replaceState(null, '', location.pathname + location.search);
   tampilkan('Link Bagikan tidak bisa dibuka (rusak atau terpotong). Kamu bisa membuat tengahan sendiri di bawah.');
 }
 
-onChange((next) => {
-  state = next;
-  if (next.readOnly) return;
-  tombol.hidden = !next.titikTengah;
-  if (!next.titikTengah) { field.hidden = true; tampilkan(''); }
-});
+// A Link Bagikan opened in a tab already showing Tengahan only changes the hash.
+addEventListener('hashchange', () => location.reload());
 
 if (state.readOnly) {
   document.body.classList.add('readonly');

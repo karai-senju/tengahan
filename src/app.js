@@ -71,7 +71,7 @@ export function createApp(shared = null) {
   }
 
   function setFilter(filter) {
-    if (!(filter in FILTER_TYPE) || filter === state.filter) return;
+    if (!Object.hasOwn(FILTER_TYPE, filter) || filter === state.filter) return;
     state.filter = filter;
     listeners.forEach((listener) => listener(state));
   }
