@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tengahan — arah desain (contoh, bukan kode aplikasi)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Throwaway design sketch. Open design/directions.html, or add ?d=a / ?d=b / ?d=c to see one direction. */
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#e9e9e9}
+button,input{font:inherit;color:inherit}
+ul,ol{list-style:none;margin:0;padding:0}
+p,h1,h2,h3{margin:0}
+body[data-only] .dir:not(.show){display:none}
+.dir{margin-bottom:48px}
+.dir:last-child{margin-bottom:0}
+
+/* ---- spec block above each sample ---- */
+.spec{padding:16px;background:#111;color:#fff;display:grid;gap:12px;font-family:system-ui,sans-serif}
+.spec h2{font-size:1.25rem}
+.spec .tag{color:#d4d4d4;font-size:.95rem}
+.swatches{display:flex;flex-wrap:wrap;gap:8px}
+.sw{display:grid;gap:2px;font-size:.7rem;color:#d4d4d4;width:72px}
+.sw i{display:block;height:32px;border-radius:6px;border:1px solid #ffffff55}
+.fonts{font-size:.85rem;color:#d4d4d4}
+@media(min-width:768px){.spec{grid-template-columns:1fr auto;align-items:center;padding:20px 32px}.spec .fonts{grid-column:1/-1}}
+
+/* ---- shared sample structure (each direction restyles it) ---- */
+.app{background:var(--bg);color:var(--text);font-family:var(--body);}
+.app h1,.app h2,.app h3{font-family:var(--head)}
+.map{position:relative;height:300px;background:var(--land);overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .attr{position:absolute;right:0;bottom:0;font:11px system-ui;background:#ffffffcc;color:#333;padding:1px 6px}
+.panel{padding:16px;display:grid;gap:20px}
+.brand h1{font-size:1.6rem;line-height:1.15}
+.brand p{color:var(--muted);margin-top:4px}
+.hint{padding:10px 14px;border-radius:var(--r-s);background:var(--hint-bg);color:var(--hint-text)}
+.sec>h2{font-size:1.1rem;margin-bottom:10px}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:start;padding:12px;background:var(--surface);border:var(--card-border);border-radius:var(--r);box-shadow:var(--shadow)}
+.prow.sel{border-color:var(--accent)}
+.dot{width:44px;height:44px;display:grid;place-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:var(--r-s);border:var(--btn-border);background:var(--surface);cursor:pointer;font-weight:700}
+.btn.pilih{min-width:76px}
+.btn.pilih[aria-pressed=true]{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.fields{display:grid;gap:6px;min-width:0}
+.field{position:relative}
+.field input{width:100%;min-height:44px;padding:0 12px;border:var(--input-border);border-radius:var(--r-s);background:var(--input-bg);color:var(--text)}
+.field input::placeholder{color:var(--muted)}
+.sugg{margin-top:6px;background:var(--surface);border:var(--card-border);border-radius:var(--r-s);box-shadow:var(--shadow-pop);overflow:hidden}
+.sugg li{padding:10px 12px;font-size:.9rem;border-bottom:1px solid var(--line)}
+.sugg li:last-child{border:0}
+.sugg li.on{background:var(--hover)}
+.sugg b{display:block;font-weight:700}
+.sugg span{color:var(--muted);font-size:.8rem}
+.status{font-size:.85rem;color:var(--muted)}
+.lokasi{justify-self:start;min-height:44px;padding:0 12px;border-radius:var(--r-s);border:var(--btn-border);background:transparent;font-weight:600;font-size:.9rem;color:var(--link)}
+.x{width:44px;height:44px;border-radius:var(--r-s);border:var(--btn-border);background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer}
+.add{margin-top:10px;width:100%;border-style:dashed}
+.filter{display:flex;gap:8px;margin-bottom:10px}
+.chip{flex:1;min-height:44px;border-radius:999px;border:var(--btn-border);background:var(--surface);font-weight:700;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.note{font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.cards{display:grid;gap:10px}
+.card{padding:14px;background:var(--surface);border:var(--card-border);border-radius:var(--r);box-shadow:var(--shadow);display:grid;gap:8px}
+.card.active{border-color:var(--accent);background:var(--active-bg)}
+.card header{display:flex;justify-content:space-between;gap:8px;align-items:start}
+.card h3{font-size:1.05rem;line-height:1.25}
+.badge{flex:none;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:999px;background:var(--badge-bg);color:var(--badge-text)}
+.badge.resto{background:var(--badge2-bg);color:var(--badge2-text)}
+.meta{color:var(--muted);font-size:.9rem}
+.times{display:flex;flex-wrap:wrap;gap:6px}
+.times li{display:flex;gap:6px;font-size:.85rem;padding:3px 10px;border-radius:var(--r-s);background:var(--chip-bg)}
+.times b{font-weight:800}
+.gmaps{justify-self:start;min-height:44px;display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--link);text-decoration:underline;text-underline-offset:3px}
+.primary{width:100%;min-height:52px;border-radius:var(--r-s);border:var(--primary-border,0);background:var(--accent);color:var(--on-accent);font-weight:800;font-size:1.05rem;cursor:pointer;box-shadow:var(--primary-shadow,none)}
+.foot{display:grid;gap:8px}
+.foot small{color:var(--muted);text-align:center}
+
+/* =============== A: Warung Senja — hangat, ramah =============== */
+.d-a{--bg:#FFF6E9;--surface:#fff;--text:#2B1D14;--muted:#6B5546;--accent:#C8442B;--on-accent:#fff;--ink:#2B1D14;--on-ink:#FFF6E9;--link:#1F6F6B;
+ --line:#F0E2CE;--hover:#FFF0DC;--active-bg:#FFF1EC;--hint-bg:#FFE9C7;--hint-text:#6A3B00;--chip-bg:#FFF0DC;
+ --badge-bg:#FBD9CE;--badge-text:#7C2412;--badge2-bg:#CDEBE6;--badge2-text:#0F4B47;
+ --head:'Fraunces',Georgia,serif;--body:'Nunito',system-ui,sans-serif;
+ --r:20px;--r-s:14px;--card-border:2px solid #F0E2CE;--btn-border:2px solid #E6D3B8;--input-border:2px solid #E6D3B8;--input-bg:#FFFCF7;
+ --shadow:0 4px 14px #7a4a1f1f;--shadow-pop:0 10px 28px #7a4a1f33;--primary-shadow:0 4px 0 #8E2C18;
+ --land:#F4E9D3;--road:#fff;--road2:#EAD9B8;--water:#BFE3E0;--park:#CFE5B8;--maplabel:#7A5B3F;--pin:#1F6F6B;--mid:#C8442B}
+.d-a .brand h1{font-weight:700;font-size:2rem;color:#C8442B}
+.d-a .map{border-radius:0 0 28px 28px}
+.d-a .primary:active{transform:translateY(3px);box-shadow:0 1px 0 #8E2C18}
+
+/* =============== B: Jakarta Malam — gelap, hidup =============== */
+.d-b{--bg:#0E1424;--surface:#18213A;--text:#EEF2FF;--muted:#A9B4D3;--accent:#C6F432;--on-accent:#0E1424;--ink:#EEF2FF;--on-ink:#0E1424;--link:#8CCBFF;
+ --line:#27325A;--hover:#222D4E;--active-bg:#1F2B16;--hint-bg:#2A2340;--hint-text:#E3D8FF;--chip-bg:#222D4E;
+ --badge-bg:#3B2F12;--badge-text:#FFD27A;--badge2-bg:#12354A;--badge2-text:#9ADCFF;
+ --head:'Space Grotesk',system-ui,sans-serif;--body:'Inter',system-ui,sans-serif;
+ --r:14px;--r-s:10px;--card-border:1px solid #2C3860;--btn-border:1px solid #3A4878;--input-border:1px solid #3A4878;--input-bg:#101831;
+ --shadow:none;--shadow-pop:0 12px 32px #000a;--primary-shadow:0 0 24px #C6F43266;
+ --land:#101a30;--road:#2A3A66;--road2:#1D2A4C;--water:#0B2A4A;--park:#12301F;--maplabel:#7F8DB8;--pin:#8CCBFF;--mid:#C6F432}
+.d-b .brand h1{letter-spacing:-.02em;font-weight:700;font-size:1.9rem}
+.d-b .brand h1 span{color:#C6F432}
+.d-b .map .attr{background:#0E1424cc;color:#A9B4D3}
+.d-b .card.active{box-shadow:0 0 0 1px #C6F432}
+
+/* =============== C: Kertas Peta — bersih, tegas =============== */
+.d-c{--bg:#FAFAF7;--surface:#fff;--text:#111;--muted:#52565C;--accent:#1D4ED8;--on-accent:#fff;--ink:#111;--on-ink:#fff;--link:#1D4ED8;
+ --line:#DADAD2;--hover:#EEF2FF;--active-bg:#EEF2FF;--hint-bg:#FFF3B0;--hint-text:#3B3000;--chip-bg:#F0F0EA;
+ --badge-bg:#FFE45C;--badge-text:#111;--badge2-bg:#D6E4FF;--badge2-text:#0B2A7A;
+ --head:'Plus Jakarta Sans',system-ui,sans-serif;--body:'Plus Jakarta Sans',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+ --r:4px;--r-s:4px;--card-border:2px solid #111;--btn-border:2px solid #111;--input-border:2px solid #111;--input-bg:#fff;
+ --shadow:4px 4px 0 #111;--shadow-pop:4px 4px 0 #111;--primary-border:2px solid #111;--primary-shadow:4px 4px 0 #111;
+ --land:#F1F0E8;--road:#fff;--road2:#D9D8CC;--water:#CFE0F5;--park:#DDEBC8;--maplabel:#555;--pin:#111;--mid:#FFD60A}
+.d-c .app>.brand{padding:16px 16px 0}
+.d-c .col1,.d-c .col2{padding:16px;display:grid;gap:20px;align-content:start}
+.d-c .brand h1{font-weight:800;font-size:2rem;letter-spacing:-.03em}
+.d-c .map{border-bottom:2px solid #111}
+.d-c .sec>h2{font-family:var(--mono);font-size:.8rem;text-transform:uppercase;letter-spacing:.08em}
+.d-c .times b,.d-c .meta,.d-c .status{font-family:var(--mono)}
+.d-c .times li{background:#fff;border:1.5px solid #111}
+.d-c .badge{border:1.5px solid #111;border-radius:2px}
+.d-c .chip{border-radius:4px}
+.d-c .primary:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #111}
+.d-c .prow,.d-c .card{box-shadow:var(--shadow)}
+.d-c .prow.sel{background:#EEF2FF}
+
+/* ---- layouts: HP dulu, lalu 768px+ ---- */
+@media(min-width:768px){
+  .map{height:auto;min-height:420px}
+  /* A: peta kiri, panel kanan lebar 420 */
+  .d-a .app{display:grid;grid-template-columns:1fr 440px;min-height:860px}
+  .d-a .map,.d-b .map{position:sticky;top:0;height:min(100vh,860px);align-self:start}
+  .d-a .map{border-radius:0 28px 28px 0}
+  .d-a .panel{padding:32px 28px}
+  /* B: panel kiri, peta kanan */
+  .d-b .app{display:grid;grid-template-columns:420px 1fr;min-height:860px}
+  .d-b .map{order:2}
+  .d-b .panel{order:1;padding:32px 28px}
+  /* C: peta lebar di atas, dua kolom di bawah */
+  .d-c .app{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"map map" "p1 p2"}
+  .d-c .map{grid-area:map;min-height:360px}
+  .d-c .panel{display:contents}
+  .d-c .app>.brand{position:absolute;left:32px;top:24px;z-index:3;background:#fff;border:2px solid #111;box-shadow:4px 4px 0 #111;padding:12px 18px}
+  .d-c .app>.brand p{display:none}
+  .d-c .app{position:relative}
+  .d-c .col1,.d-c .col2{padding:32px;display:grid;gap:20px;align-content:start}
+  .d-c .col1{grid-area:p1}.d-c .col2{grid-area:p2}
+}
+</style>
+</head>
+<body>
+<main id="root"></main>
+<script>
+// Throwaway: builds the same sample screen three times, each restyled by CSS above.
+const DIRS = [
+  {k:'a', nama:'A · Warung Senja', satu:'Hangat dan ramah, seperti warung tempat biasa kalian nongkrong: krem, merah cabai, sudut membulat.',
+   pal:[['Latar','#FFF6E9'],['Permukaan','#FFFFFF'],['Teks','#2B1D14'],['Teks redup','#6B5546'],['Aksen','#C8442B'],['Pin Peserta','#1F6F6B'],['Peringatan','#FFE9C7']],
+   font:'Fraunces (judul) + Nunito (isi)'},
+  {k:'b', nama:'B · Jakarta Malam', satu:'Gelap dan hidup, seperti Jakarta menjelang malam: biru tua dengan hijau lemon yang menyala di Titik Tengah.',
+   pal:[['Latar','#0E1424'],['Permukaan','#18213A'],['Teks','#EEF2FF'],['Teks redup','#A9B4D3'],['Aksen','#C6F432'],['Pin Peserta','#8CCBFF'],['Peringatan','#2A2340']],
+   font:'Space Grotesk (judul) + Inter (isi)'},
+  {k:'c', nama:'C · Kertas Peta', satu:'Bersih dan tegas seperti peta cetak: putih, hitam, satu biru, garis tebal dan bayangan datar.',
+   pal:[['Latar','#FAFAF7'],['Permukaan','#FFFFFF'],['Teks','#111111'],['Teks redup','#52565C'],['Aksen','#1D4ED8'],['Titik Tengah','#FFD60A'],['Peringatan','#FFF3B0']],
+   font:'Plus Jakarta Sans (judul & isi) + JetBrains Mono (angka & label)'}
+];
+const pin = (x,y,l,lw=60)=>`<g transform="translate(${x} ${y})"><path d="M0 0C-14-16-16-24-16-31a16 16 0 0 1 32 0c0 7-2 15-16 31z" fill="var(--pin)" stroke="#fff" stroke-width="2.5"/><circle cy="-31" r="6" fill="#fff"/><g transform="translate(0 -56)"><rect x="${-lw/2}" y="-14" width="${lw}" height="24" rx="6" fill="#fff" stroke="#0003"/><text text-anchor="middle" y="3" font-size="13" font-weight="700" fill="#222" font-family="system-ui">${l}</text></g></g>`;
+const dotp = (x,y,c,on)=>`<g transform="translate(${x} ${y})">${on?'<circle r="13" fill="var(--mid)" opacity=".28"/>':''}<circle r="6.5" fill="${c}" stroke="#fff" stroke-width="2.5"/></g>`;
+const mapSvg = `<svg viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Peta contoh: pin Budi dan Orang 2, Titik Tengah di antaranya, dan empat Tempat Nongkrong">
+ <rect x="-2000" y="-2000" width="4400" height="4400" fill="var(--land)"/>
+ <path d="M-2000 255L-10 255C80 235 140 285 230 262S350 205 410 225L2400 225V2400H-2000z" fill="var(--water)"/>
+ <rect x="236" y="42" width="96" height="62" rx="14" fill="var(--park)"/>
+ <rect x="40" y="188" width="70" height="46" rx="12" fill="var(--park)"/>
+ <g fill="none" stroke="var(--road2)" stroke-width="7" stroke-linecap="round"><path d="M-2000 120H2400"/><path d="M130-2000V2400"/><path d="M310-2000V2400"/><path d="M-1000 -265L1400 515"/></g>
+ <g fill="none" stroke="var(--road)" stroke-width="3.5" stroke-linecap="round"><path d="M-2000 120H2400"/><path d="M130-2000V2400"/><path d="M310-2000V2400"/><path d="M-1000 -265L1400 515"/><path d="M-2000 190H2400" stroke-width="2"/><path d="M220-2000V2400" stroke-width="2"/></g>
+ <g font-family="system-ui" font-size="10" font-style="italic" fill="var(--maplabel)"><text x="246" y="76">Taman Tomang</text><text x="14" y="113">Jl. Letjen S. Parman</text><text x="138" y="300" >Kali Grogol</text></g>
+ ${dotp(250,152,'#8A4F1D',true)}${dotp(172,92,'#2F7D4F')}${dotp(262,200,'#2F7D4F')}${dotp(96,160,'#8A4F1D')}
+ <g transform="translate(205 152)"><circle r="26" fill="var(--mid)" opacity=".25"/><circle r="13" fill="var(--mid)" stroke="#fff" stroke-width="5"/><circle r="13" fill="none" stroke="var(--mid)" stroke-width="2" transform="scale(1.4)"/></g>
+ <g transform="translate(205 118)"><rect x="-44" y="-13" width="88" height="22" rx="6" fill="#fff" stroke="#0003"/><text text-anchor="middle" y="2" font-size="12" font-weight="800" fill="#222" font-family="system-ui">Titik Tengah</text></g>
+ ${pin(88,90,'Budi',46)}${pin(318,262,'Orang 2',66)}
+</svg><span class="attr">© OpenStreetMap contributors (contoh)</span>`;
+
+const peserta = `
+<ol class="plist" style="display:grid;gap:10px">
+ <li class="prow sel">
+  <button class="btn pilih" type="button" aria-pressed="true">Pilih</button>
+  <div class="fields">
+   <div class="field"><input aria-label="Nama Peserta 1" value="Budi"></div>
+   <div class="field"><input aria-label="Alamat Peserta 1" placeholder="Ketik alamat…" value="Jl. Tomang Raya 12"><ul class="sugg" role="listbox"><li class="on" role="option"><b>Jl. Tomang Raya</b><span>Grogol Petamburan, Jakarta Barat</span></li><li role="option"><b>Jl. Tomang Raya Gg. 3</b><span>Tomang, Jakarta Barat</span></li></ul></div>
+   <button class="lokasi" type="button">◎ Pakai lokasi saya</button>
+     </div>
+  <button class="x" type="button" aria-label="Hapus Budi">✕</button>
+ </li>
+ <li class="prow">
+  <button class="btn pilih" type="button" aria-pressed="false">Pilih</button>
+  <div class="fields">
+   <div class="field"><input aria-label="Nama Peserta 2" placeholder="Orang 2 (opsional)"></div>
+   <div class="field"><input aria-label="Alamat Peserta 2" placeholder="Ketik alamat…" value="Jl. Kemang Raya 8"></div>
+   <p class="status">✓ Lokasi Rumah sudah dipasang</p>
+  </div>
+  <button class="x" type="button" aria-label="Hapus Orang 2">✕</button>
+ </li>
+</ol>
+<button class="btn add" type="button">+ Tambah orang</button>`;
+
+const tempat = `
+<div class="filter" role="group" aria-label="Filter jenis tempat"><button class="chip" aria-pressed="true">Semua</button><button class="chip" aria-pressed="false">Kafe</button><button class="chip" aria-pressed="false">Restoran</button></div>
+<p class="note">Tidak ada tempat dalam 2 km, menampilkan dalam 5 km. Waktu tempuh: perkiraan kasar, belum termasuk macet.</p>
+<ol class="cards">
+ <li class="card active"><header><h3>Kopi Sudut Tomang</h3><span class="badge">Kafe</span></header>
+  <p class="meta">0,9 km dari Titik Tengah</p>
+  <ul class="times"><li>Budi <b>± 14 menit</b></li><li>Orang 2 <b>± 11 menit</b></li></ul>
+  <a class="gmaps" href="#" onclick="return false">Buka di Google Maps ↗</a></li>
+ <li class="card"><header><h3>Warung Bu Tini</h3><span class="badge resto">Restoran</span></header>
+  <p class="meta">1,6 km dari Titik Tengah</p>
+  <ul class="times"><li>Budi <b>± 18 menit</b></li><li>Orang 2 <b>± 9 menit</b></li></ul>
+  <a class="gmaps" href="#" onclick="return false">Buka di Google Maps ↗</a></li>
+</ol>`;
+
+const foot = `<div class="foot"><button class="primary" type="button">Bagikan ke grup WhatsApp</button><small>Lokasi Rumah tidak ikut dibagikan.</small></div>`;
+const brand = d => `<div class="brand"><h1>${d.k==='b'?'Tengah<span>an</span>':'Tengahan'}</h1><p>Cari titik tengah rumah kalian, lalu nongkrong di dekatnya.</p></div>`;
+const hint = `<p class="hint" role="status">Geser pin untuk memindah Lokasi Rumah, atau tekan “Pilih” lalu ketuk peta.</p>`;
+const sec = (t,h)=>`<section class="sec"><h2>${t}</h2>${h}</section>`;
+
+const root = document.getElementById('root');
+const only = new URLSearchParams(location.search).get('d');
+if (only) document.body.dataset.only = only;
+root.innerHTML = DIRS.map(d => {
+  const sw = d.pal.map(([n,c])=>`<div class="sw"><i style="background:${c}"></i>${n}<br>${c}</div>`).join('');
+  const body = d.k==='c'
+    ? `<div class="map">${mapSvg}</div>${brand(d)}<div class="col1">${hint}${sec('Peserta',peserta)}</div><div class="col2">${sec('Tempat Nongkrong',tempat)}${foot}</div>`
+    : `<div class="map">${mapSvg}</div><div class="panel">${brand(d)}${hint}${sec('Peserta',peserta)}${sec('Tempat Nongkrong',tempat)}${foot}</div>`;
+  return `<article class="dir d-${d.k}${only===d.k?' show':''}" id="${d.k}">
+   <div class="spec"><div><h2>${d.nama}</h2><p class="tag">${d.satu}</p></div><div class="swatches">${sw}</div><p class="fonts">Font: ${d.font}</p></div>
+   <div class="app">${body}</div></article>`;
+}).join('');
+</script>
+</body>
+</html>

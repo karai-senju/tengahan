@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tengahan — mockup desain (Warung Senja)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Mockup statis. Token sama dengan docs/design.md. Buka ?semua untuk semua layar sekaligus. */
+:root{
+  --bg:#FFF6E9;--surface:#FFFFFF;--surface-2:#FFF0DC;--line:#F0E2CE;--line-strong:#8F7560;
+  --text:#2B1D14;--muted:#6B5546;--accent:#C8442B;--accent-hover:#AF3A23;--accent-press:#8E2C18;--on-accent:#FFFFFF;
+  --link:#1F6F6B;--focus:#1F6F6B;--ink:#2B1D14;--on-ink:#FFF6E9;--active-bg:#FFF1EC;
+  --ok-bg:#DFF1E3;--ok-text:#17562F;--warn-bg:#FFE9C7;--warn-text:#6A3B00;--danger-bg:#FDE3DC;--danger-text:#8F2110;
+  --kafe-bg:#F3DFC6;--kafe-text:#5E3410;--resto-bg:#D6EBD9;--resto-text:#1B5A34;
+  --pin:#1F6F6B;--mid:#C8442B;--disabled-bg:#EADFD0;--disabled-text:#7A6857;
+  --font-head:'Fraunces',Georgia,'Times New Roman',serif;--font-body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r-s:14px;--r:20px;--r-l:28px;--r-pill:999px;
+  --shadow:0 4px 14px rgba(122,74,31,.12);--shadow-pop:0 10px 28px rgba(122,74,31,.2);--shadow-btn:0 4px 0 var(--accent-press);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 1rem/1.5 var(--font-body);color:var(--text);background:#d9d2c7}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}ol,ul{list-style:none}
+button,input{font:inherit;color:inherit}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- chrome mockup (bukan bagian desain) ---------- */
+.nav{position:sticky;top:0;z-index:50;display:flex;gap:6px;overflow-x:auto;padding:8px;background:#1b1410;font:600 13px/1 system-ui,sans-serif}
+.nav a{flex:none;padding:10px 12px;border-radius:999px;color:#e8dccb;text-decoration:none;background:#35281f}
+.nav a[aria-current=true]{background:#FFF6E9;color:#2B1D14}
+.cap{display:none;padding:10px 16px;background:#1b1410;color:#fff;font:700 14px system-ui,sans-serif}
+.semua .cap{display:block}.semua .nav{display:none}.semua .frame{margin-bottom:32px}
+body:not(.semua) .frame:not(.on){display:none}
+
+/* ---------- layout ---------- */
+.app{background:var(--bg);display:flex;flex-direction:column;position:relative;min-height:calc(100dvh - 54px)}
+.semua .app{min-height:0}
+.map{position:relative;height:300px;background:#F2EFE9;border-radius:0 0 var(--r-l) var(--r-l);overflow:hidden}
+.map svg.m{position:absolute;inset:0;width:100%;height:100%}
+.attr{position:absolute;right:0;bottom:0;background:rgba(255,255,255,.8);color:#333;font:11px system-ui;padding:1px 6px}
+.zoom{position:absolute;left:12px;top:12px;display:grid;border-radius:var(--r-s);overflow:hidden;box-shadow:var(--shadow)}
+.zoom span{width:44px;height:44px;display:grid;place-items:center;background:#fff;font:700 22px var(--font-body);border-bottom:1px solid var(--line)}
+.zoom span:last-child{border:0}
+.panel{display:grid;gap:var(--s5);padding:var(--s4) var(--s4) var(--s6);align-content:start}
+@media(min-width:768px){
+  .app{flex-direction:row;height:calc(100dvh - 54px);min-height:760px}
+  .semua .app{height:auto;min-height:860px}
+  .map{flex:1;height:auto;border-radius:0 var(--r-l) var(--r-l) 0}
+  .panel{width:440px;flex:none;padding:var(--s6) var(--s5);overflow-y:auto}
+  .app.solo .panel{width:480px}
+}
+
+/* ---------- komponen ---------- */
+.brand h1{font:700 2rem/1.15 var(--font-head);color:var(--accent)}
+.brand p{color:var(--muted);margin-top:var(--s1)}
+.sec>h2{font:700 1.15rem/1.3 var(--font-head);margin-bottom:var(--s3)}
+.alert{display:flex;gap:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r-s);background:var(--warn-bg);color:var(--warn-text)}
+.alert .ic{margin-top:2px}
+.alert.err{background:var(--danger-bg);color:var(--danger-text)}
+.alert.ok{background:var(--ok-bg);color:var(--ok-text)}
+.alert .body{display:grid;gap:var(--s2);justify-items:start}
+.alert b{font-weight:800}
+
+.btn{min-height:44px;padding:0 var(--s4);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);border-radius:var(--r-s);border:2px solid var(--line-strong);background:var(--surface);font-weight:700;cursor:pointer;transition:background .15s,transform .1s}
+.btn:hover{background:var(--surface-2)}
+.btn:active{transform:translateY(1px)}
+.btn[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn:disabled,.btn[aria-disabled=true]{background:var(--disabled-bg);border-color:var(--disabled-bg);color:var(--disabled-text);cursor:not-allowed;transform:none}
+.btn.dashed{width:100%;border-style:dashed}
+.btn.small{font-size:.9rem;color:var(--link);padding:0 var(--s3)}
+.btn-primary{width:100%;min-height:52px;font-size:1.05rem;font-weight:800;border-radius:var(--r-s);border:0;background:var(--accent);color:var(--on-accent);box-shadow:var(--shadow-btn);cursor:pointer;display:inline-flex;gap:var(--s2);align-items:center;justify-content:center;transition:background .15s}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--accent-press)}
+.btn-primary:focus-visible{outline-offset:4px}
+.btn-primary:disabled{background:var(--disabled-bg);color:var(--disabled-text);box-shadow:none;cursor:not-allowed}
+.btn-primary.loading::before,.spin{content:"";width:18px;height:18px;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite;flex:none}
+.spin{display:inline-block;border-color:var(--line-strong);border-top-color:var(--accent);border-right-color:var(--line-strong);width:18px;height:18px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.link{color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;gap:6px;min-height:44px}
+.link:hover{color:var(--text)}
+
+.plist{display:grid;gap:var(--s3)}
+.prow{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:var(--s2);align-items:start;padding:var(--s3);background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.prow.sel{border-color:var(--accent)}
+.num{width:28px;height:28px;border-radius:50%;background:var(--pin);color:#fff;font-weight:800;font-size:.85rem;display:grid;place-items:center;flex:none}
+.pilihwrap{display:grid;gap:var(--s2);justify-items:center}
+.fields{display:grid;gap:var(--s2);min-width:0}
+.input{width:100%;min-height:44px;padding:0 var(--s3);border:2px solid var(--line-strong);border-radius:var(--r-s);background:#FFFCF7;color:var(--text)}
+.input::placeholder{color:var(--muted);opacity:1}
+.input:hover{background:#fff}
+.input:focus{outline:3px solid var(--focus);outline-offset:2px;background:#fff}
+.input.bad{border-color:var(--danger-text)}
+.help{font-size:.875rem;color:var(--muted);display:flex;gap:6px;align-items:flex-start}
+.help.bad{color:var(--danger-text);font-weight:700}
+.help.good{color:var(--ok-text);font-weight:700}
+.help .ic{width:16px;height:16px;margin-top:3px}
+.sugg{border:2px solid var(--line);border-radius:var(--r-s);background:var(--surface);box-shadow:var(--shadow-pop);overflow:hidden}
+.sugg li{display:grid;padding:var(--s3);min-height:44px;border-bottom:1px solid var(--line);cursor:pointer}
+.sugg li:last-child{border:0}
+.sugg li:hover,.sugg li.on{background:var(--surface-2)}
+.sugg b{font-weight:800}.sugg span{font-size:.85rem;color:var(--muted)}
+
+.filter{display:flex;gap:var(--s2);margin-bottom:var(--s3)}
+.chip{flex:1;min-height:44px;border-radius:var(--r-pill);border:2px solid var(--line-strong);background:var(--surface);font-weight:700;cursor:pointer}
+.chip:hover{background:var(--surface-2)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--on-ink)}
+.note{font-size:.875rem;color:var(--muted);margin-bottom:var(--s3)}
+.cards{display:grid;gap:var(--s3)}
+.card{padding:var(--s4);background:var(--surface);border:2px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:grid;gap:var(--s2);cursor:pointer}
+.card:hover{border-color:var(--line-strong)}
+.card.active{border-color:var(--accent);background:var(--active-bg)}
+.card header{display:flex;justify-content:space-between;gap:var(--s2);align-items:flex-start}
+.card h3{font:700 1.1rem/1.3 var(--font-head)}
+.badge{flex:none;display:inline-flex;gap:4px;align-items:center;font-size:.75rem;font-weight:800;padding:2px 10px;border-radius:var(--r-pill);background:var(--kafe-bg);color:var(--kafe-text)}
+.badge .ic{width:14px;height:14px}
+.badge.resto{background:var(--resto-bg);color:var(--resto-text)}
+.meta{color:var(--muted);font-size:.9rem}
+.times{display:flex;flex-wrap:wrap;gap:6px}
+.times li{font-size:.875rem;padding:3px 10px;border-radius:var(--r-s);background:var(--surface-2)}
+.times b{font-weight:800}
+.skel{height:132px;border-radius:var(--r);background:linear-gradient(90deg,var(--surface-2),#fff,var(--surface-2));background-size:200% 100%;animation:sh 1.4s linear infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{display:grid;gap:var(--s2);justify-items:center;text-align:center;padding:var(--s5) var(--s4);border:2px dashed var(--line-strong);border-radius:var(--r);color:var(--muted)}
+.empty b{color:var(--text);font:700 1.05rem var(--font-head)}
+.empty .ic{width:32px;height:32px;color:var(--pin)}
+.foot{display:grid;gap:var(--s2)}
+.foot small{color:var(--muted);text-align:center;display:flex;gap:6px;justify-content:center;align-items:center}
+.foot small .ic{width:16px;height:16px}
+
+.sheet-bg{position:absolute;inset:0;background:rgba(43,29,20,.55);display:grid;align-items:end;z-index:20}
+.sheet{background:var(--surface);border-radius:var(--r-l) var(--r-l) 0 0;padding:var(--s5) var(--s4) var(--s6);display:grid;gap:var(--s3);position:relative}
+.sheet h2{font:700 1.25rem var(--font-head);padding-right:56px}
+.sheet .x{position:absolute;right:var(--s3);top:var(--s3)}
+.linkbox{display:flex;gap:var(--s2)}
+@media(min-width:768px){.sheet-bg{place-items:center}.sheet{width:440px;border-radius:var(--r-l)}}
+.x{width:44px;height:44px;border-radius:var(--r-s);border:2px solid var(--line-strong);background:var(--surface);color:var(--muted);display:grid;place-items:center;cursor:pointer}
+.x:hover{background:var(--surface-2);color:var(--text)}
+.toast{position:absolute;left:var(--s4);right:var(--s4);bottom:var(--s4);z-index:10;display:flex;gap:var(--s2);align-items:center;padding:var(--s3) var(--s4);border-radius:var(--r-s);background:var(--ink);color:var(--on-ink);box-shadow:var(--shadow-pop);font-weight:700}
+@media(min-width:768px){.toast{left:auto;width:360px}}
+.overlay-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;border-radius:var(--r);box-shadow:var(--shadow-pop);padding:var(--s3) var(--s4);text-align:center;max-width:80%;font-weight:700}
+.legend{display:flex;gap:var(--s4);flex-wrap:wrap;font-size:.875rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.pill-ro{display:inline-flex;gap:6px;align-items:center;font-weight:800;color:var(--ok-text);background:var(--ok-bg);padding:2px 12px;border-radius:var(--r-pill);font-size:.85rem;width:max-content}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <!-- Ikon: Lucide (ISC), SVG disalin inline -->
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+ <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></symbol>
+ <symbol id="i-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="22" x2="18" y1="12" y2="12"/><line x1="6" x2="2" y1="12" y2="12"/><line x1="12" x2="12" y1="6" y2="2"/><line x1="12" x2="12" y1="22" y2="18"/></symbol>
+ <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+ <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+ <symbol id="i-coffee" viewBox="0 0 24 24"><path d="M10 2v2"/><path d="M14 2v2"/><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"/><path d="M6 2v2"/></symbol>
+ <symbol id="i-utensils" viewBox="0 0 24 24"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></symbol>
+</svg>
+
+<nav class="nav" id="nav" aria-label="Daftar layar mockup"></nav>
+<main id="stage"></main>
+
+<script>
+const I=(n,c='')=>`<svg class="ic ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+
+/* ---- peta contoh (SVG, mewakili tile OSM terang) ---- */
+const markerPeserta=(x,y,n,nama)=>`<g transform="translate(${x} ${y})"><path d="M0 0C-14-16-16-24-16-31a16 16 0 0 1 32 0c0 7-2 15-16 31z" fill="#1F6F6B" stroke="#fff" stroke-width="2.5"/><text y="-26" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Nunito,system-ui">${n}</text><g transform="translate(0 -56)"><rect x="${-nama.length*4.4-10}" y="-13" width="${nama.length*8.8+20}" height="24" rx="8" fill="#fff" stroke="#0003"/><text text-anchor="middle" y="4" font-size="13" font-weight="800" fill="#2B1D14" font-family="Nunito,system-ui">${nama}</text></g></g>`;
+const tempatDot=(x,y,c,on)=>`<g transform="translate(${x} ${y})">${on?'<circle r="14" fill="#C8442B" opacity=".25"/>':''}<circle r="7" fill="${c}" stroke="#fff" stroke-width="2.5"/></g>`;
+const titik=(x,y)=>`<g transform="translate(${x} ${y})"><circle r="28" fill="#C8442B" opacity=".22"/><circle r="13" fill="#C8442B" stroke="#fff" stroke-width="5"/><g transform="translate(0 -36)"><rect x="-46" y="-14" width="92" height="25" rx="8" fill="#fff" stroke="#0003"/><text text-anchor="middle" y="4" font-size="13" font-weight="800" fill="#8E2C18" font-family="Nunito,system-ui">Titik Tengah</text></g></g>`;
+const base=`<rect x="-2000" y="-2000" width="4400" height="4400" fill="#F2EFE9"/>
+<path d="M-2000 255L-10 255C80 235 140 285 230 262S350 205 410 225L2400 225V2400H-2000z" fill="#AAD3DF"/>
+<rect x="236" y="42" width="96" height="62" rx="14" fill="#C8E6B4"/><rect x="40" y="188" width="70" height="46" rx="12" fill="#C8E6B4"/>
+<g fill="none" stroke="#E2D2B0" stroke-width="7" stroke-linecap="round"><path d="M-2000 120H2400"/><path d="M130-2000V2400"/><path d="M310-2000V2400"/><path d="M-1000 -265L1400 515"/></g>
+<g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"><path d="M-2000 120H2400"/><path d="M130-2000V2400"/><path d="M310-2000V2400"/><path d="M-1000 -265L1400 515"/><path d="M-2000 190H2400" stroke-width="2"/><path d="M220-2000V2400" stroke-width="2"/></g>
+<g font-family="system-ui" font-size="10" font-style="italic" fill="#6b5b45"><text x="246" y="76">Taman Tomang</text><text x="14" y="113">Jl. Letjen S. Parman</text><text x="138" y="300">Kali Grogol</text></g>`;
+const PES=[[88,92],[318,262],[40,230],[352,100],[200,300]];
+const NAMA=['Budi','Sari','Orang 3','Orang 4','Orang 5'];
+const TEMPAT=[[250,152,'#8A4F1D',1],[172,100,'#2F7D4F'],[262,200,'#2F7D4F'],[96,160,'#8A4F1D']];
+function mapa({n=0,tengah=false,tempat=false,msg='',alt='Peta'}={}){
+  let s=base;
+  if(tempat) s+=TEMPAT.map(t=>tempatDot(...t)).join('');
+  if(tengah) s+=titik(205,152);
+  for(let i=0;i<n;i++) s+=markerPeserta(PES[i][0],PES[i][1],i+1,NAMA[i]);
+  return `<div class="map" role="region" aria-label="${alt}"><svg class="m" viewBox="0 0 400 320" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${alt}">${s}</svg>
+  <div class="zoom" aria-hidden="true"><span>+</span><span>−</span></div>${msg?`<p class="overlay-msg">${msg}</p>`:''}
+  <span class="attr">Leaflet | © OpenStreetMap contributors</span></div>`;
+}
+
+/* ---- komponen ---- */
+const brand=`<header class="brand"><h1>Tengahan</h1><p>Cari titik tengah rumah kalian, lalu nongkrong di dekatnya.</p></header>`;
+const alert=(t,{k='',ic=(k?'alert':'pin'),aksi=''}={})=>`<div class="alert ${k}" role="${k==='err'?'alert':'status'}">${I(ic)}<div class="body"><span>${t}</span>${aksi}</div></div>`;
+function row(i,{nama='',alamat='',sel=false,status='',bad=false,sugg=null,gps=true,hapus=true}={}){
+  const label=nama||`Orang ${i}`;
+  return `<li class="prow${sel?' sel':''}">
+   <div class="pilihwrap"><span class="num" aria-hidden="true">${i}</span><button class="btn" type="button" aria-pressed="${sel}" onclick="this.setAttribute('aria-pressed',this.getAttribute('aria-pressed')!=='true')">Pilih</button></div>
+   <div class="fields">
+    <input class="input" aria-label="Nama Peserta ${i}" placeholder="Orang ${i} (opsional)" value="${nama}">
+    <input class="input${bad?' bad':''}" aria-label="Alamat ${label}" placeholder="Ketik alamat…" value="${alamat}" ${bad?'aria-invalid="true"':''}>
+    ${sugg?`<ul class="sugg" role="listbox" aria-label="Saran alamat">${sugg.map((s,j)=>`<li role="option" class="${j?'':'on'}"><b>${s[0]}</b><span>${s[1]}</span></li>`).join('')}</ul>`:''}
+    ${status}
+    ${gps?`<button class="btn small" type="button" style="justify-self:start">${I('locate')}Pakai lokasi saya</button>`:''}
+   </div>
+   <button class="x" type="button" aria-label="Hapus ${label}" ${hapus?'':'disabled'}>${I('x')}</button></li>`;
+}
+const ok=`<p class="help good">${I('check')}Lokasi Rumah sudah dipasang</p>`;
+const belum=`<p class="help">${I('pin')}Belum ada Lokasi Rumah</p>`;
+const peserta=(rows,{max=false}={})=>`<section class="sec" aria-labelledby="ph"><h2 id="ph">Peserta</h2><ol class="plist">${rows}</ol>
+  <div style="margin-top:12px"><button class="btn dashed" type="button" ${max?'disabled':''}>${max?'Maksimal 5 orang':`${I('plus')}Tambah orang`}</button></div></section>`;
+
+const kartu=(nama,jenis,jarak,waktu,active)=>`<li class="card${active?' active':''}" tabindex="0" aria-label="${nama}"><header><h3>${nama}</h3><span class="badge ${jenis==='Restoran'?'resto':''}">${I(jenis==='Restoran'?'utensils':'coffee')}${jenis}</span></header>
+ <p class="meta">${jarak} dari Titik Tengah</p>${waktu?`<ul class="times">${waktu.map(w=>`<li>${w[0]} <b>± ${w[1]} menit</b></li>`).join('')}</ul>`:''}
+ <a class="link" href="#" onclick="return false">Buka di Google Maps ${I('ext')}</a></li>`;
+const W2=[['Budi',14],['Sari',11]];
+const KARTU2=kartu('Kopi Sudut Tomang','Kafe','0,9 km',W2,true)+kartu('Warung Bu Tini','Restoran','1,6 km',[['Budi',18],['Sari',9]])+kartu('Kedai Kopi Senja','Kafe','1,8 km',[['Budi',16],['Sari',13]]);
+const filter=(a=0)=>`<div class="filter" role="group" aria-label="Filter jenis tempat">${['Semua','Kafe','Restoran'].map((t,i)=>`<button class="chip" type="button" aria-pressed="${i===a}" onclick="this.parentNode.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===this))">${t}</button>`).join('')}</div>`;
+const catatanWaktu=`<p class="note">Perkiraan waktu tempuh dari tiap Lokasi Rumah: perkiraan kasar, belum termasuk macet.</p>`;
+const tempat=(isi,{judul='Tempat Nongkrong'}={})=>`<section class="sec" aria-label="Tempat Nongkrong"><h2>${judul}</h2>${isi}</section>`;
+const bagikanBtn=(dis)=>`<div class="foot"><button class="btn-primary" type="button" ${dis?'disabled':''} onclick="openSheet(this)">${I('share')}Bagikan</button><small>${I('eye')}Lokasi Rumah tidak ikut dibagikan.</small></div>`;
+const coba=`<button class="btn" type="button" onclick="go('mencari')">${I('refresh')}Coba lagi</button>`;
+
+/* ---- layar ---- */
+const HINT_KOSONG=alert('Ketik alamat tiap Peserta, atau tekan “Pilih” lalu ketuk peta untuk memasang Lokasi Rumah.');
+const HINT=alert('Geser pin untuk memindah Lokasi Rumah, atau tekan “Pilih” lalu ketuk peta.');
+const kosong=`<div class="empty">${I('pin')}<b>Belum ada tempat nongkrong</b><span>Pasang Lokasi Rumah minimal 2 orang, nanti kafe dan restoran di sekitar Titik Tengah muncul di sini.</span></div>`;
+const SARAN=[['Jl. Tomang Raya','Grogol Petamburan, Jakarta Barat'],['Jl. Tomang Raya Gg. 3','Tomang, Jakarta Barat'],['Jl. Tomang Utara','Tomang, Jakarta Barat']];
+
+const SCREENS=[
+ {id:'kosong',t:'Awal (kosong)',html:()=>app(mapa({alt:'Peta Jakarta, belum ada pin'}),brand+HINT_KOSONG+peserta(row(1,{status:belum,sel:true,hapus:false})+row(2,{status:belum,hapus:false}))+tempat(kosong)+bagikanBtn(true))},
+ {id:'saran',t:'Saran alamat terbuka',html:()=>app(mapa({n:1,alt:'Peta: pin Budi'}),brand+HINT+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Ra',sel:true,sugg:SARAN,gps:false,hapus:false})+row(2,{status:belum,hapus:false}))+tempat(kosong)+bagikanBtn(true))},
+ {id:'daftar',t:'2 Peserta + hasil',html:()=>app(mapa({n:2,tengah:true,tempat:true,alt:'Peta: pin Budi dan Sari, Titik Tengah, 4 tempat nongkrong'}),brand+HINT+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false}))+tempat(filter(0)+catatanWaktu+`<ol class="cards">${KARTU2}</ol>`)+bagikanBtn())},
+ {id:'radius',t:'Radius melebar + filter',html:()=>app(mapa({n:2,tengah:true,tempat:true,alt:'Peta dengan hasil radius 5 km'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false,gps:false}))+tempat(filter(2)+alert('Tidak ada tempat dalam 2 km, menampilkan dalam 5 km.',{ic:'alert'})+`<div style="height:12px"></div>`+catatanWaktu+`<ol class="cards">${kartu('Warung Bu Tini','Restoran','3,4 km',[['Budi',29],['Sari',17]],true)+kartu('Rumah Makan Padang Sinar','Restoran','4,1 km',[['Budi',33],['Sari',21]])}</ol>`)+bagikanBtn())},
+ {id:'lima',t:'5 Peserta',html:()=>app(mapa({n:5,tengah:true,tempat:true,alt:'Peta: 5 pin Peserta dan Titik Tengah'}),brand+peserta(['Budi','Sari','','',''].map((n,i)=>row(i+1,{nama:n,alamat:['Jl. Tomang Raya 12','Jl. Kemang Raya 8','Jl. Cikini Raya 5','Jl. Kelapa Gading Boulevard 2','Jl. Fatmawati 30'][i],status:ok,gps:false})).join(''),{max:true})+tempat(filter(0)+catatanWaktu+`<ol class="cards">${kartu('Kopi Sudut Tomang','Kafe','0,9 km',[['Budi',14],['Sari',11],['Orang 3',12],['Orang 4',26],['Orang 5',19]],true)}</ol>`)+bagikanBtn())},
+ {id:'mencari',t:'Mencari…',html:()=>app(mapa({n:2,tengah:true,alt:'Peta sementara mencari tempat'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false,gps:false}))+tempat(`<p class="note" role="status" style="display:flex;gap:8px;align-items:center;color:var(--text);font-weight:700"><span class="spin"></span>Mencari…</p><div class="cards"><div class="skel"></div><div class="skel"></div></div>`)+bagikanBtn(true).replace('btn-primary"','btn-primary loading"'))},
+ {id:'sibuk',t:'Error: server sibuk',html:()=>app(mapa({n:2,tengah:true,alt:'Peta dengan Titik Tengah'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false,gps:false}))+tempat(alert('<b>Server sedang sibuk.</b> Tempat nongkrong belum bisa dimuat. Tunggu sebentar, lalu coba lagi.',{k:'err',aksi:coba}))+bagikanBtn(true))},
+ {id:'tidakada',t:'Tidak ada tempat',html:()=>app(mapa({n:2,tengah:true,alt:'Peta dengan Titik Tengah'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Pulau Pramuka',status:ok,hapus:false,gps:false}))+tempat(`<div class="empty">${I('coffee')}<b>Belum ketemu tempat nongkrong</b><span>Tidak ada kafe atau restoran dalam 10 km dari Titik Tengah. Coba geser pin salah satu Peserta lebih dekat.</span></div>`)+bagikanBtn(true))},
+ {id:'alamat',t:'Error: alamat tidak ditemukan',html:()=>app(mapa({n:1,alt:'Peta: pin Budi'}),brand+HINT+peserta(row(1,{nama:'Budi',alamat:'Jl. Mawar Merah Nomor 99',sel:true,bad:true,hapus:false,gps:false,status:`<p class="help bad" role="alert">${I('alert')}Alamat tidak ditemukan. Coba tulis nama jalan atau daerahnya saja, atau tekan “Pilih” lalu ketuk peta.</p>`})+row(2,{status:belum,hapus:false}))+tempat(kosong)+bagikanBtn(true))},
+ {id:'izin',t:'Error: izin lokasi ditolak',html:()=>app(mapa({alt:'Peta Jakarta'}),brand+HINT_KOSONG+peserta(row(1,{sel:true,hapus:false,status:`<p class="help bad" role="alert">${I('alert')}Izin lokasi ditolak. Ketik alamat kamu di atas, atau izinkan lokasi di pengaturan browser.</p>`})+row(2,{status:belum,hapus:false}))+tempat(kosong)+bagikanBtn(true))},
+ {id:'bagikan',t:'Bagikan',html:()=>app(mapa({n:2,tengah:true,tempat:true,alt:'Peta'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false,gps:false}))+tempat(filter(0)+`<ol class="cards">${KARTU2}</ol>`)+bagikanBtn(),`<div class="toast" role="status">${I('check')}Link Bagikan sudah disalin.</div>`)},
+ {id:'bagikan-manual',t:'Bagikan: salin manual',html:()=>app(mapa({n:2,tengah:true,tempat:true,alt:'Peta'}),brand+peserta(row(1,{nama:'Budi',alamat:'Jl. Tomang Raya 12',status:ok,hapus:false,gps:false})+row(2,{nama:'Sari',alamat:'Jl. Kemang Raya 8',status:ok,hapus:false,gps:false}))+tempat(filter(0)+`<ol class="cards">${KARTU2}</ol>`)+bagikanBtn(),sheet())},
+ {id:'link',t:'Link Bagikan (hanya lihat)',html:()=>app(mapa({tengah:true,tempat:true,alt:'Peta: Titik Tengah dan tempat nongkrong'}),`<header class="brand"><h1>Tengahan</h1><p>Teman kamu membagikan titik tengah ini.</p></header><span class="pill-ro">${I('eye')}Tampilan saja</span>`+tempat(filter(0)+`<p class="note">Waktu tempuh tidak ditampilkan karena Lokasi Rumah tidak dibagikan.</p><ol class="cards">${kartu('Kopi Sudut Tomang','Kafe','0,9 km',null,true)+kartu('Warung Bu Tini','Restoran','1,6 km')+kartu('Kedai Kopi Senja','Kafe','1,8 km')}</ol>`,{})+`<div class="foot"><a class="btn-primary" href="#" style="text-decoration:none" onclick="go('kosong');return false">Buat tengahan sendiri</a><small>${I('eye')}Lokasi Rumah siapa pun tidak ada di link ini.</small></div>`,'',true)},
+ {id:'rusak',t:'Link Bagikan rusak',html:()=>app(mapa({alt:'Peta Jakarta',msg:''}),`<header class="brand"><h1>Tengahan</h1></header>`+alert('<b>Link ini tidak bisa dibuka.</b> Mungkin terpotong waktu disalin. Minta temanmu membagikan ulang, atau buat tengahan sendiri.',{k:'err'})+`<div class="foot"><a class="btn-primary" href="#" style="text-decoration:none" onclick="go('kosong');return false">Buat tengahan sendiri</a></div>`,'',true)},
+];
+function sheet(){return `<div class="sheet-bg" onclick="if(event.target===this)closeSheet(this)"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh"><button class="x" type="button" aria-label="Tutup" onclick="closeSheet(this)">${I('x')}</button><h2 id="sh">Salin Link Bagikan</h2><p class="note" style="margin:0">Browser ini belum bisa membagikan langsung. Salin link di bawah, lalu tempel di grup WhatsApp. Lokasi Rumah tidak ikut.</p><div class="linkbox"><input class="input" readonly aria-label="Link Bagikan" value="https://karai-senju.github.io/tengahan/?t=-6.2088,106.8029&f=semua"><button class="btn" type="button">Salin</button></div></div></div>`}
+function app(map,panel,extra='',solo=false){return `<div class="app${solo?' solo':''}">${map}<div class="panel">${panel}</div>${extra}</div>`}
+function openSheet(b){const a=b.closest('.app');if(!a.querySelector('.sheet-bg'))a.insertAdjacentHTML('beforeend',sheet())}
+function closeSheet(b){b.closest('.sheet-bg').remove()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.sheet-bg').forEach(s=>s.remove())});
+
+const stage=document.getElementById('stage'),nav=document.getElementById('nav');
+const semua=new URLSearchParams(location.search).has('semua');
+if(semua)document.body.classList.add('semua');
+stage.innerHTML=SCREENS.map(s=>`<section class="frame" id="f-${s.id}"><div class="cap">${s.t}</div>${s.html()}</section>`).join('');
+nav.innerHTML=SCREENS.map(s=>`<a href="#${s.id}" data-id="${s.id}">${s.t}</a>`).join('');
+function go(id){location.hash=id}
+function show(){const id=(location.hash||'#kosong').slice(1);const ok=SCREENS.some(s=>s.id===id)?id:'kosong';
+ stage.querySelectorAll('.frame').forEach(f=>f.classList.toggle('on',f.id==='f-'+ok));
+ nav.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.dataset.id===ok))}
+addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>
