@@ -1,86 +1,108 @@
-/* Mobile first: map on top, panel below. Wide screens: map beside the panel. */
-*, *::before, *::after { box-sizing: border-box; }
-
-html, body { margin: 0; }
-
-body {
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  color: #1f2933;
-  background: #f7f7f5;
+/* Warung Senja: tokens from docs/design.md. Mobile first: map on top, panel below. */
+:root{
+  /* warna */
+  --bg:#FFF6E9; --surface:#FFFFFF; --surface-2:#FFF0DC; --line:#F0E2CE; --line-strong:#8F7560;
+  --text:#2B1D14; --muted:#6B5546;
+  --accent:#C8442B; --accent-hover:#AF3A23; --accent-press:#8E2C18; --on-accent:#FFFFFF;
+  --link:#1F6F6B; --focus:#1F6F6B; --ink:#2B1D14; --on-ink:#FFF6E9; --active-bg:#FFF1EC;
+  --ok-bg:#DFF1E3; --ok-text:#17562F;        /* sukses */
+  --warn-bg:#FFE9C7; --warn-text:#6A3B00;    /* peringatan / petunjuk */
+  --danger-bg:#FDE3DC; --danger-text:#8F2110;/* bahaya / error */
+  --kafe-bg:#F3DFC6; --kafe-text:#5E3410; --resto-bg:#D6EBD9; --resto-text:#1B5A34;
+  --pin:#1F6F6B;   /* pin Peserta */
+  --mid:#C8442B;   /* Titik Tengah */
+  --disabled-bg:#EADFD0; --disabled-text:#7A6857;
+  /* font */
+  --font-head:'Fraunces',Georgia,'Times New Roman',serif;
+  --font-body:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  /* spacing */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px;
+  /* radius */
+  --r-s:14px; --r:20px; --r-l:28px; --r-pill:999px;
+  /* bayangan */
+  --shadow:0 4px 14px rgba(122,74,31,.12);
+  --shadow-pop:0 10px 28px rgba(122,74,31,.2);
+  --shadow-btn:0 4px 0 var(--accent-press);
 }
+
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 1rem/1.5 var(--font-body); color: var(--text); background: var(--bg); }
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1 { font: 700 2rem/1.15 var(--font-head); color: var(--accent); }
+h2 { font: 700 1.15rem/1.3 var(--font-head); margin-bottom: var(--s3); }
+.tagline { margin-top: var(--s1); color: var(--muted); }
+
+.ic { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic.sm { width: 16px; height: 16px; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
 .layout { display: flex; flex-direction: column; }
+#map { height: 300px; border-radius: 0 0 var(--r-l) var(--r-l); overflow: hidden; background: #F2EFE9; }
+.panel { display: grid; gap: var(--s5); align-content: start; padding: var(--s4) var(--s4) var(--s6); }
 
-#map { height: 55vh; min-height: 280px; }
+/* Slot for the Bagikan button: stays at the bottom of the panel while it scrolls. */
+.panel-foot { position: sticky; bottom: 0; padding: var(--s3) 0; background: var(--bg); box-shadow: 0 -8px 12px -8px rgba(122, 74, 31, .18); }
+.panel-foot:empty { display: none; }
 
-.panel { padding: 16px; }
+.alert { display: flex; gap: var(--s3); padding: var(--s3) var(--s4); border-radius: var(--r-s); background: var(--warn-bg); color: var(--warn-text); }
+.alert .ic { margin-top: 2px; }
+.alert.warn { background: var(--warn-bg); color: var(--warn-text); }
+.alert.danger { background: var(--danger-bg); color: var(--danger-text); }
+.alert.ok { background: var(--ok-bg); color: var(--ok-text); }
+.alert b { font-weight: 800; }
 
-h1 { margin: 0; font-size: 1.5rem; }
-h2 { margin: 16px 0 8px; font-size: 1.1rem; }
-.tagline { margin: 4px 0 0; color: #52606d; }
-
-#hint {
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fff4e5;
-  color: #7a4100;
-}
+/* Empty hint stays in the tree (live region) but takes no room. */
+#hint:has(.hint-text:empty) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
 #hint.attention { animation: attention 0.6s ease-in-out 2; }
-@keyframes attention { 50% { background: #ffd8a8; } }
+@keyframes attention { 50% { background: #FFD59A; } }
 
-button, input { font: inherit; min-height: 44px; }
+button, input { font: inherit; color: inherit; min-height: 44px; }
+input { padding: 0 var(--s3); border: 2px solid var(--line-strong); border-radius: var(--r-s); background: #FFFCF7; }
+input::placeholder { color: var(--muted); opacity: 1; }
+input:hover { background: var(--surface); }
+input[aria-invalid="true"] { border-color: var(--danger-text); }
 
-button {
-  border: 1px solid #c7ccd1;
-  border-radius: 8px;
-  background: #fff;
-  padding: 0 12px;
-  cursor: pointer;
+button, .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+  padding: 0 var(--s4); border: 2px solid var(--line-strong); border-radius: var(--r-s);
+  background: var(--surface); font-weight: 700; cursor: pointer; transition: background .15s, transform .1s;
 }
-button:disabled { opacity: 0.45; cursor: not-allowed; }
+button:hover:not(:disabled), .btn:hover { background: var(--surface-2); }
+button:active:not(:disabled), .btn:active { transform: translateY(1px); }
+.btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+button:disabled, .btn[aria-disabled="true"] { background: var(--disabled-bg); border-color: var(--disabled-bg); color: var(--disabled-text); cursor: not-allowed; transform: none; }
 
-.peserta-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-
-.peserta {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 8px;
-  align-items: center;
-  padding: 8px;
-  border: 2px solid #e4e7eb;
-  border-radius: 10px;
-  background: #fff;
+.btn-primary {
+  width: 100%; min-height: 52px; padding: 0 var(--s4); font-size: 1.05rem; font-weight: 800;
+  border: 0; border-radius: var(--r-s); background: var(--accent); color: var(--on-accent);
+  box-shadow: var(--shadow-btn); cursor: pointer; display: inline-flex; gap: var(--s2);
+  align-items: center; justify-content: center; text-decoration: none; transition: background .15s;
 }
-.peserta.selected { border-color: #2a81cb; background: #eef6fd; }
+.btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+.btn-primary:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 var(--accent-press); }
+.btn-primary:focus-visible { outline-offset: 4px; }
+.btn-primary:disabled { background: var(--disabled-bg); color: var(--disabled-text); box-shadow: none; cursor: not-allowed; }
 
-.pilih { min-width: 76px; }
-.pilih[aria-pressed="true"] { background: #2a81cb; border-color: #2a81cb; color: #fff; }
-
-.info { display: grid; gap: 2px; min-width: 0; }
-.info input {
-  width: 100%;
-  padding: 0 10px;
-  border: 1px solid #c7ccd1;
-  border-radius: 8px;
-}
-.status { font-size: 0.85rem; color: #52606d; }
-
-.hapus { min-width: 44px; padding: 0; }
-
-.tambah { margin-top: 12px; width: 100%; font-weight: 600; }
-
-/* Titik Tengah: a ring, clearly different from the blue Peserta pins. */
+/* Map markers (src/ui/map.js) */
+.pin-peserta { background: none; border: 0; }
+.pin-peserta svg { display: block; overflow: visible; }
 .titik-tengah-icon {
-  border: 5px solid #fff;
-  border-radius: 50%;
-  background: #e4572e;
-  box-shadow: 0 0 0 3px #e4572e, 0 2px 6px rgba(0, 0, 0, 0.4);
+  border: 5px solid #fff; border-radius: 50%; background: var(--mid);
+  box-shadow: 0 0 0 12px rgba(200, 68, 43, .22), 0 2px 6px rgba(0, 0, 0, .3);
 }
-.titik-tengah-label { font-weight: 700; color: #b03a15; }
+.leaflet-tooltip.titik-tengah-label { font-weight: 800; color: var(--accent-press); border-radius: var(--s2); }
+.leaflet-tooltip.pin-label { font-weight: 800; color: var(--text); border-radius: var(--s2); }
+.leaflet-bar a { width: 44px; height: 44px; line-height: 44px; font-size: 22px; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @media (min-width: 768px) {
   .layout { flex-direction: row; height: 100vh; height: 100dvh; }
-  #map { flex: 1; height: auto; }
-  .panel { width: 380px; flex-shrink: 0; overflow-y: auto; }
+  #map { flex: 1; height: auto; border-radius: 0 var(--r-l) var(--r-l) 0; }
+  .panel { width: 440px; flex: none; padding: var(--s6) var(--s5) 0; overflow-y: auto; }
+  .panel-foot { margin-bottom: 0; }
 }
