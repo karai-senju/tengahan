@@ -22,9 +22,18 @@ const titikTengahMarker = L.marker(JAKARTA, {
   interactive: false,
   keyboard: false,
   zIndexOffset: 1000,
-}).bindTooltip('Titik Tengah', { permanent: true, direction: 'top', offset: [0, -14], className: 'titik-tengah-label' });
+}).bindTooltip('Titik Tengah', { permanent: true, direction: 'top', offset: [0, -16], className: 'titik-tengah-label' });
 
 const pins = new Map(); // Peserta id -> Leaflet marker
+const pinNumbers = new Map(); // Peserta id -> number shown on its pin
+
+// Teal teardrop with the row number (1-5), white edge.
+const pinIcon = (n) => L.divIcon({
+  className: 'pin-peserta',
+  iconSize: [32, 42],
+  iconAnchor: [16, 42],
+  html: `<svg width="32" height="42" viewBox="-16 -32 32 34" aria-hidden="true"><path d="M0 0C-14-16-16-24-16-31a16 16 0 0 1 32 0c0 7-2 15-16 31z" fill="#1F6F6B" stroke="#fff" stroke-width="2.5"/><text y="-21" text-anchor="middle" font-size="14" font-weight="800" fill="#fff" font-family="Nunito,system-ui">${n}</text></svg>`,
+});
 let dragging = false;
 let current;
 let lastFitKey = '';
@@ -32,9 +41,9 @@ let lastFitKey = '';
 // Leaflet inserts string tooltip content as HTML, so names go in as a text-only element.
 const textLabel = (text) => Object.assign(document.createElement('span'), { textContent: text });
 
-function addPin(id, latlng) {
-  const pin = L.marker(latlng, { draggable: true })
-    .bindTooltip(textLabel(''), { permanent: true, direction: 'top', offset: [-15, -28] })
+function addPin(id, latlng, n) {
+  const pin = L.marker(latlng, { draggable: true, icon: pinIcon(n) })
+    .bindTooltip(textLabel(''), { permanent: true, direction: 'top', offset: [0, -42], className: 'pin-label' })
     .addTo(map);
   pin.on('dragstart', () => { dragging = true; });
   pin.on('drag', () => {
@@ -43,6 +52,7 @@ function addPin(id, latlng) {
   });
   pin.on('dragend', () => { dragging = false; fit(current); });
   pins.set(id, pin);
+  pinNumbers.set(id, n);
   return pin;
 }
 
@@ -63,12 +73,13 @@ onChange((state) => {
   current = state;
   const ids = new Set(state.peserta.filter((p) => p.lokasiRumah).map((p) => p.id));
   for (const [id, pin] of pins) {
-    if (!ids.has(id)) { pin.remove(); pins.delete(id); }
+    if (!ids.has(id)) { pin.remove(); pins.delete(id); pinNumbers.delete(id); }
   }
   state.peserta.forEach((p, i) => {
     if (!p.lokasiRumah) return;
     const latlng = [p.lokasiRumah.lat, p.lokasiRumah.lon];
-    const pin = pins.get(p.id) ?? addPin(p.id, latlng);
+    const pin = pins.get(p.id) ?? addPin(p.id, latlng, i + 1);
+    if (pinNumbers.get(p.id) !== i + 1) { pin.setIcon(pinIcon(i + 1)); pinNumbers.set(p.id, i + 1); }
     if (!dragging) pin.setLatLng(latlng);
     pin.setTooltipContent(textLabel(namaPeserta(p.name, i)));
   });
