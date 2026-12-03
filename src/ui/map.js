@@ -18,11 +18,11 @@ map.on('click', (e) => {
 });
 
 const titikTengahMarker = L.marker(JAKARTA, {
-  icon: L.divIcon({ className: 'titik-tengah-icon', iconSize: [26, 26] }),
+  icon: L.divIcon({ className: 'titik-tengah-icon', iconSize: [32, 32] }),
   interactive: false,
   keyboard: false,
   zIndexOffset: 1000,
-}).bindTooltip('Titik Tengah', { permanent: true, direction: 'top', offset: [0, -16], className: 'titik-tengah-label' });
+}).bindTooltip('Titik Tengah', { permanent: true, direction: 'top', offset: [0, -20], className: 'titik-tengah-label' });
 
 const pins = new Map(); // Peserta id -> Leaflet marker
 const pinNumbers = new Map(); // Peserta id -> number shown on its pin
@@ -66,7 +66,7 @@ function fit(state) {
   if (dragging || key === lastFitKey) return;
   lastFitKey = key;
   if (points.length === 1) map.setView(points[0], Math.max(map.getZoom(), 13));
-  else if (points.length > 1) map.fitBounds(points, { padding: [40, 40], maxZoom: 16 });
+  else if (points.length > 1) map.fitBounds(points, { paddingTopLeft: [70, 90], paddingBottomRight: [40, 40], maxZoom: 16 });
 }
 
 onChange((state) => {
@@ -82,6 +82,7 @@ onChange((state) => {
     if (pinNumbers.get(p.id) !== i + 1) { pin.setIcon(pinIcon(i + 1)); pinNumbers.set(p.id, i + 1); }
     if (!dragging) pin.setLatLng(latlng);
     pin.setTooltipContent(textLabel(namaPeserta(p.name, i)));
+    pin.getElement()?.setAttribute('aria-label', `Lokasi Rumah ${namaPeserta(p.name, i)}, geser untuk memindah`);
   });
 
   if (state.titikTengah) titikTengahMarker.setLatLng([state.titikTengah.lat, state.titikTengah.lon]).addTo(map);
