@@ -3,6 +3,7 @@ import { onChange, setFilter } from '../app.js';
 import { urutkanMenurutJarak, googleMapsUrl, filterTempat, waktuTempuhMenit, teksWaktuTempuh, namaPeserta } from '../core.js';
 import { cariTempatNongkrong, RADIUS_KM } from '../data/overpass.js';
 import { map } from './map.js';
+import { icon } from './icons.js';
 
 const DEBOUNCE_MS = 800; // search once the Titik Tengah settles, not on every drag frame
 const PAUSE_MS = 30000; // Overpass policy: wait 30 s after the server says it is busy
@@ -10,6 +11,11 @@ const MAX_SHOWN = 50; // ponytail: only the 50 nearest are shown; add paging if 
 
 const MENCARI = 'Mencari tempat nongkrong…';
 const JENIS = { cafe: 'Kafe', restaurant: 'Restoran' };
+const IKON = { cafe: 'coffee', restaurant: 'utensils' };
+// Leaflet circleMarkers can't read CSS variables, so the two dot colours live here.
+const WARNA = { cafe: '#8A4F1D', restaurant: '#2F7D4F' };
+const NOTE_WAKTU = 'Perkiraan waktu tempuh dari tiap Lokasi Rumah: perkiraan kasar, belum termasuk macet.';
+const NOTE_RO = 'Waktu tempuh tidak ditampilkan karena Lokasi Rumah tidak dibagikan.';
 const PESAN_ERROR = {
   offline: 'Tidak ada koneksi internet. Periksa koneksimu lalu coba lagi.',
   busy: 'Layanan peta sedang sibuk. Coba lagi sebentar lagi.',
@@ -24,14 +30,12 @@ section.innerHTML = `
     <button type="button" data-filter="kafe">Kafe</button>
     <button type="button" data-filter="restoran">Restoran</button>
   </div>
-  <p class="places-status" role="status" aria-live="polite"></p>
-  <p class="waktu-catatan" hidden>Perkiraan waktu tempuh dari tiap Lokasi Rumah: perkiraan kasar, belum termasuk macet.</p>
-  <button class="coba-lagi" type="button" hidden>Coba lagi</button>
+  <div class="places-status" role="status" aria-live="polite"></div>
+  <p class="note waktu-note" hidden></p>
   <ol class="places-list"></ol>`;
 const filterButtons = [...section.querySelectorAll('.filter button')];
-const catatan = section.querySelector('.waktu-catatan');
+const catatan = section.querySelector('.waktu-note');
 const status = section.querySelector('.places-status');
-const cobaLagi = section.querySelector('.coba-lagi');
 const list = section.querySelector('.places-list');
 const layer = L.layerGroup().addTo(map);
 const shown = new Map(); // place id -> {li, marker}
@@ -43,16 +47,31 @@ let timer;
 let inFlight = false;
 let pausedUntil = 0;
 let highlighted = null;
+let halo = null; // red ring under the selected dot
 let fetched = null; // {places (sorted, with jarakKm), radiusKm} of the last search, null while none
 let state = null; // latest app state: filter and Peserta for the rows
 
 const jarak = (km) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1).replace('.', ',')} km`);
 const textLabel = (text) => Object.assign(document.createElement('span'), { textContent: text });
 
-function show(text, { loading = false, retry = false } = {}) {
-  status.textContent = text;
-  status.classList.toggle('loading', loading);
-  cobaLagi.hidden = !retry;
+const esc = (t) => Object.assign(document.createElement('i'), { textContent: t }).innerHTML;
+const SKELETON = '<li class="skel" aria-hidden="true"></li>'.repeat(2);
+
+// kind: note (plain muted line), warn, loading (spinner + skeletons), error (+ retry), empty (dashed box).
+function show(text, { kind = 'note', title = '', icon: ic = 'pin' } = {}) {
+  const t = esc(text);
+  status.innerHTML = {
+    note: `<p class="note">${t}</p>`,
+    loading: `<p class="note loading"><span class="spin" aria-hidden="true"></span>${t}</p>`,
+    warn: `<div class="alert warn">${icon('pin')}<div class="body">${t}</div></div>`,
+    error: `<div class="alert danger" role="alert">${icon('alert')}<div class="body">${t}<button class="coba-lagi" type="button">${icon('refresh', 'sm')}Coba lagi</button></div></div>`,
+    empty: `<div class="empty">${icon(ic)}<b>${esc(title)}</b><span>${t}</span></div>`,
+  }[kind];
+}
+
+function loading(text) {
+  show(text, { kind: 'loading' });
+  list.innerHTML = SKELETON;
 }
 
 function clear() {
@@ -61,6 +80,8 @@ function clear() {
   shown.clear();
   highlighted = null;
   catatan.hidden = true;
+  halo = null;
+  list.innerHTML = '';
 }
 
 function schedule(ms) {
@@ -80,7 +101,10 @@ async function search() {
     if (titik) schedule(DEBOUNCE_MS);
     return;
   }
-  if (!result.ok) return show(PESAN_ERROR[result.error] ?? PESAN_ERROR.failed, { retry: true });
+  if (!result.ok) {
+    list.replaceChildren();
+    return show(PESAN_ERROR[result.error] ?? PESAN_ERROR.failed, { kind: 'error' });
+  }
   fetched = { places: urutkanMenurutJarak(result.places, at), radiusKm: result.radiusKm };
   render();
 }
@@ -91,18 +115,24 @@ function render() {
   clear();
   const { places: all, radiusKm } = fetched;
   if (!all.length) {
-    return show(`Belum ketemu kafe atau restoran dalam ${radiusKm} km dari Titik Tengah. Coba geser Lokasi Rumah.`);
+    return show(`Belum ketemu kafe atau restoran dalam ${radiusKm} km dari Titik Tengah. Coba geser Lokasi Rumah.`,
+      { kind: 'empty', icon: 'coffee', title: 'Belum ketemu tempat nongkrong' });
   }
   const places = filterTempat(all, state.filter);
   const lines = [];
   const step = RADIUS_KM.indexOf(radiusKm);
-  if (step > 0) lines.push(`Tidak ada tempat dalam ${RADIUS_KM[step - 1]} km, menampilkan dalam ${radiusKm} km.`);
+  const melebar = step > 0 ? `Tidak ada tempat dalam ${RADIUS_KM[step - 1]} km, menampilkan dalam ${radiusKm} km.` : '';
   if (!places.length) lines.push(`Tidak ada ${state.filter === 'kafe' ? 'kafe' : 'restoran'} dalam ${radiusKm} km. Coba pilih Semua.`);
   else lines.push(places.length > MAX_SHOWN
     ? `${places.length} tempat dalam ${radiusKm} km, ${MAX_SHOWN} terdekat ditampilkan.`
     : `${places.length} tempat dalam ${radiusKm} km, terdekat di atas.`);
-  show(lines.join(' '));
-  catatan.hidden = !places.length;
+  status.innerHTML = '';
+  if (melebar) show(melebar, { kind: 'warn' });
+  const hitung = lines.join(' ');
+  status.insertAdjacentHTML('beforeend', `<p class="note">${esc(hitung)}</p>`);
+  const adaWaktu = state.peserta.some((ps) => ps.lokasiRumah);
+  catatan.textContent = state.readOnly ? NOTE_RO : NOTE_WAKTU;
+  catatan.hidden = !places.length || !(adaWaktu || state.readOnly);
   places.slice(0, MAX_SHOWN).forEach((p) => addPlace(p));
   if (shown.has(keep)) highlight(keep);
 }
@@ -113,17 +143,16 @@ function addPlace(p) {
   const pilih = document.createElement('button');
   pilih.type = 'button';
   pilih.className = 'place-pilih';
-  pilih.append(
-    Object.assign(document.createElement('span'), { className: 'place-nama', textContent: p.name }),
-    Object.assign(document.createElement('span'), { className: 'place-info', textContent: `${JENIS[p.type]} · ${jarak(p.jarakKm)}` }),
-  );
-  const gmaps = Object.assign(document.createElement('a'), {
-    className: 'gmaps',
-    href: googleMapsUrl(p),
-    target: '_blank',
-    rel: 'noopener',
-    textContent: 'Buka di Google Maps',
-  });
+  pilih.innerHTML = `<span class="place-kepala"><span class="place-nama"></span>
+    <span class="badge ${p.type}">${icon(IKON[p.type])}${JENIS[p.type]}</span></span>
+    <span class="place-info">${jarak(p.jarakKm)} dari Titik Tengah</span>`;
+  pilih.querySelector('.place-nama').textContent = p.name;
+  const gmaps = document.createElement('a');
+  gmaps.className = 'gmaps';
+  gmaps.href = googleMapsUrl(p);
+  gmaps.target = '_blank';
+  gmaps.rel = 'noopener';
+  gmaps.innerHTML = `Buka di Google Maps${icon('ext', 'sm')}`;
   gmaps.setAttribute('aria-label', `Buka ${p.name} di Google Maps`);
   const waktu = document.createElement('ul');
   waktu.className = 'place-waktu';
@@ -133,7 +162,7 @@ function addPlace(p) {
       textContent: `${namaPeserta(ps.name, i)}: ${teksWaktuTempuh(waktuTempuhMenit(ps.lokasiRumah, p))}`,
     }));
   });
-  li.append(pilih, gmaps, waktu);
+  li.append(pilih, waktu, gmaps);
   list.append(li);
 
   const marker = L.circleMarker([p.lat, p.lon], style(p.type, false))
@@ -152,8 +181,7 @@ function addPlace(p) {
 }
 
 function style(type, active) {
-  const color = type === 'cafe' ? '#8a4f1d' : '#2f7d4f';
-  return { radius: active ? 11 : 7, weight: active ? 4 : 2, color: active ? '#1f2933' : '#fff', fillColor: color, fillOpacity: 0.95 };
+  return { radius: active ? 9 : 7, weight: 2, color: '#fff', fillColor: WARNA[type], fillOpacity: 1 };
 }
 
 function highlight(id) {
@@ -162,15 +190,19 @@ function highlight(id) {
     prev.li.classList.remove('active');
     prev.marker.setStyle(style(prev.type, false)).closeTooltip();
   }
+  halo?.remove();
   const next = shown.get(id);
   highlighted = id;
   next.li.classList.add('active');
+  const red = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+  halo = L.circleMarker(next.marker.getLatLng(), { radius: 16, color: red, weight: 2, fillColor: red, fillOpacity: 0.25, interactive: false }).addTo(layer);
   next.marker.setStyle(style(next.type, true)).bringToFront().openTooltip();
 }
 
-cobaLagi.addEventListener('click', () => {
+status.addEventListener('click', (e) => {
+  if (!e.target.closest('.coba-lagi')) return;
   const wait = Math.ceil((pausedUntil - Date.now()) / 1000);
-  show(wait > 0 ? `Layanan peta masih sibuk. Mencoba lagi dalam ${wait} detik…` : MENCARI, { loading: true });
+  loading(wait > 0 ? `Layanan peta masih sibuk. Mencoba lagi dalam ${wait} detik…` : MENCARI);
   schedule(0);
 });
 
@@ -195,8 +227,9 @@ onChange((next) => {
   clearTimeout(timer);
   clear(); // the old list's distances no longer match the new Titik Tengah
   if (!t) {
-    return show('Pasang Lokasi Rumah minimal 2 Peserta untuk melihat Tempat Nongkrong di sekitar Titik Tengah.');
+    return show('Pasang Lokasi Rumah minimal 2 Peserta untuk melihat Tempat Nongkrong di sekitar Titik Tengah.',
+      { kind: 'empty', title: 'Belum ada tempat nongkrong' });
   }
-  show(MENCARI, { loading: true });
+  loading(MENCARI);
   schedule(DEBOUNCE_MS);
 });
