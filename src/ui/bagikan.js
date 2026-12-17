@@ -1,53 +1,83 @@
-// Bagikan button (normal page) and the read-only Link Bagikan view.
+// Bagikan button (sticky footer), its toast and manual-copy dialog, and the read-only Link Bagikan view.
 import { onChange, linkRusak } from '../app.js';
 import { buatLinkBagikan } from '../core.js';
+import { icon } from './icons.js';
 
-const places = document.getElementById('places');
-const box = Object.assign(document.createElement('section'), { id: 'bagikan', ariaLabel: 'Bagikan' });
-box.innerHTML = `
-  <button class="bagikan-tombol" type="button" hidden>Bagikan</button>
-  <p class="bagikan-info" role="status" aria-live="polite"></p>
-  <input class="bagikan-link" type="text" readonly hidden aria-label="Link Bagikan, salin dengan tekan lama">`;
-places.before(box);
-const tombol = box.querySelector('.bagikan-tombol');
-const info = box.querySelector('.bagikan-info');
-const field = box.querySelector('.bagikan-link');
+const foot = document.getElementById('panel-foot');
+const header = document.querySelector('.panel header');
+const tagline = header.querySelector('.tagline');
+
+foot.innerHTML = `
+  <div class="bagikan-foot">
+    <button class="btn-primary bagikan-tombol" type="button" disabled>${icon('share')}Bagikan</button>
+    <small class="bagikan-catatan">${icon('eye', 'sm')}Lokasi Rumah tidak ikut dibagikan.</small>
+  </div>`;
+const tombol = foot.querySelector('.bagikan-tombol');
+
+const toast = Object.assign(document.createElement('p'), { className: 'bagikan-toast', hidden: true });
+toast.setAttribute('role', 'status');
+const dialog = document.createElement('dialog');
+dialog.className = 'bagikan-dialog';
+dialog.setAttribute('aria-labelledby', 'bagikan-judul');
+dialog.innerHTML = `
+  <button class="bagikan-x" type="button" aria-label="Tutup">${icon('x')}</button>
+  <h2 id="bagikan-judul">Salin Link Bagikan</h2>
+  <p>Browser ini belum bisa membagikan langsung. Salin link di bawah, lalu tempel di grup WhatsApp. Lokasi Rumah tidak ikut.</p>
+  <div class="bagikan-kotak">
+    <input class="bagikan-link" type="text" readonly aria-label="Link Bagikan">
+    <button class="bagikan-salin" type="button">Salin</button>
+  </div>`;
+document.body.append(toast, dialog);
+const field = dialog.querySelector('.bagikan-link');
 
 let state;
-let dariBagikan = false; // true while the info text was set by the share button
-const tampilkan = (teks, bagikan = false) => { info.textContent = teks; dariBagikan = bagikan; };
+let timer;
+function tampilkanToast() {
+  toast.innerHTML = `${icon('check')}Link Bagikan sudah disalin.`;
+  toast.hidden = false;
+  clearTimeout(timer);
+  timer = setTimeout(() => { toast.hidden = true; }, 3500);
+}
 
 async function bagikan() {
   const link = buatLinkBagikan(location.href, state.titikTengah, state.filter);
-  field.hidden = true;
   try {
     if (navigator.share) {
       await navigator.share({ title: 'Tengahan', text: 'Titik tengah dan tempat nongkrong kita:', url: link });
-      return tampilkan('Link dibagikan', true);
+      return; // the share sheet is its own confirmation
     }
     await navigator.clipboard.writeText(link);
-    return tampilkan('Link disalin', true);
+    return tampilkanToast();
   } catch (e) {
     if (e?.name === 'AbortError') return; // the person closed the share sheet
   }
   // No share and no clipboard: show the link to copy by hand.
   field.value = link;
-  field.hidden = false;
+  dialog.showModal();
   field.select();
-  tampilkan('Salin link ini lalu tempel di grup WhatsApp.', true);
 }
 tombol.addEventListener('click', bagikan);
 
+const tutup = () => { dialog.close(); tombol.focus(); };
+dialog.querySelector('.bagikan-x').addEventListener('click', tutup);
+dialog.addEventListener('close', () => tombol.focus()); // Esc closes natively
+dialog.addEventListener('click', (e) => { if (e.target === dialog) tutup(); }); // backdrop tap
+dialog.querySelector('.bagikan-salin').addEventListener('click', () => {
+  field.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch { /* text stays selected */ }
+  if (ok) { dialog.close(); tampilkanToast(); }
+});
+
 onChange((next) => {
   state = next;
-  if (next.readOnly) return;
-  tombol.hidden = !next.titikTengah;
-  if (!next.titikTengah) { field.hidden = true; if (dariBagikan) tampilkan(''); }
+  if (!next.readOnly) tombol.disabled = !next.titikTengah;
 });
 
 if (linkRusak) {
   history.replaceState(null, '', location.pathname + location.search);
-  tampilkan('Link Bagikan tidak bisa dibuka (rusak atau terpotong). Kamu bisa membuat tengahan sendiri di bawah.');
+  header.insertAdjacentHTML('afterend', `
+    <p class="alert danger" role="alert">${icon('alert')}<span><b>Link ini tidak bisa dibuka.</b> Mungkin terpotong waktu disalin. Minta temanmu membagikan ulang, atau langsung buat tengahan sendiri di bawah.</span></p>`);
 }
 
 // A Link Bagikan opened in a tab already showing Tengahan only changes the hash.
@@ -55,12 +85,14 @@ addEventListener('hashchange', () => location.reload());
 
 if (state.readOnly) {
   document.body.classList.add('readonly');
-  tombol.textContent = 'Buat tengahan sendiri';
-  tombol.hidden = false;
+  tagline.textContent = 'Teman kamu membagikan titik tengah ini.';
+  tagline.insertAdjacentHTML('afterend', `<span class="bagikan-pill">${icon('eye', 'sm')}Tampilan saja</span>`);
+  tombol.innerHTML = 'Buat tengahan sendiri';
+  tombol.disabled = false;
+  foot.querySelector('.bagikan-catatan').lastChild.textContent = 'Lokasi Rumah siapa pun tidak ada di link ini.';
   tombol.removeEventListener('click', bagikan);
   tombol.addEventListener('click', () => { // dropping only the hash is no page load, so reload for fresh state
     history.replaceState(null, '', location.pathname + location.search);
     location.reload();
   });
-  tampilkan('Ini Titik Tengah dari Link Bagikan. Lokasi Rumah tidak ikut dibagikan.');
 }
