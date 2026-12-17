@@ -1,9 +1,48 @@
-/* Bagikan button and the read-only Link Bagikan view */
-#bagikan { margin-top: 16px; }
-.bagikan-tombol { width: 100%; font-weight: 600; }
-.bagikan-info { margin: 8px 0 0; color: #52606d; }
-.bagikan-info:empty { display: none; }
-.bagikan-link { width: 100%; margin-top: 8px; padding: 0 8px; }
+/* Bagikan button (sticky footer), toast, manual-copy dialog and the read-only Link Bagikan view */
+.bagikan-foot { display: grid; gap: var(--s2); }
+.bagikan-catatan { display: flex; gap: 6px; justify-content: center; align-items: center; color: var(--muted); }
+
+.bagikan-pill {
+  display: inline-flex; gap: 6px; align-items: center; width: max-content; margin-top: var(--s3);
+  padding: 2px 12px; border-radius: var(--r-pill); background: var(--ok-bg); color: var(--ok-text);
+  font-size: .875rem; font-weight: 800;
+}
+.panel header { display: grid; justify-items: start; }
+
 body.readonly #hint,
 body.readonly [aria-labelledby="peserta-judul"],
 body.readonly .waktu-catatan { display: none; }
+
+.bagikan-toast {
+  position: fixed; z-index: 30; left: var(--s4); right: var(--s4); bottom: var(--s4);
+  display: flex; gap: var(--s2); align-items: center; padding: var(--s3) var(--s4);
+  border-radius: var(--r-s); background: var(--ink); color: var(--on-ink);
+  box-shadow: var(--shadow-pop); font-weight: 700;
+}
+.bagikan-toast[hidden] { display: none; }
+
+/* Phone: slides up from the bottom. Laptop: centred. */
+.bagikan-dialog {
+  width: 100%; max-width: none; margin: auto 0 0; padding: var(--s5) var(--s4) var(--s6);
+  border: 0; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--surface); color: var(--text);
+  box-shadow: var(--shadow-pop); overflow: visible;
+}
+.bagikan-dialog[open] { display: grid; gap: var(--s3); animation: bagikan-naik .2s ease-out; }
+.bagikan-dialog::backdrop { background: rgba(43, 29, 20, .55); }
+.bagikan-dialog h2 { margin: 0; padding-right: 56px; font-size: 1.25rem; }
+.bagikan-dialog p { color: var(--muted); font-size: .875rem; }
+.bagikan-x {
+  position: absolute; top: var(--s3); right: var(--s3); width: 44px; padding: 0;
+  color: var(--muted);
+}
+.bagikan-x:hover { color: var(--text); }
+.bagikan-kotak { display: flex; gap: var(--s2); }
+.bagikan-link { flex: 1; min-width: 0; }
+@keyframes bagikan-naik { from { transform: translateY(24px); opacity: 0; } }
+
+@media (min-width: 768px) {
+  .bagikan-toast { left: auto; width: 360px; }
+  .bagikan-dialog { width: 440px; margin: auto; border-radius: var(--r-l); }
+  .bagikan-dialog[open] { animation: none; }
+  body.readonly .panel { width: 480px; }
+}
