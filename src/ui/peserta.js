@@ -5,6 +5,7 @@ import { canAddPeserta, canRemovePeserta, namaPeserta } from '../core.js';
 const list = document.getElementById('peserta-list');
 const tambah = document.getElementById('tambah-orang');
 const hint = document.getElementById('hint');
+const hintText = hint.querySelector('.hint-text');
 const rows = new Map(); // Peserta id -> row elements
 let selectedId = null;
 
@@ -62,11 +63,11 @@ onChange((state) => {
   const targetIndex = state.peserta.findIndex((p) => p.id === state.tapTargetId);
   hint.classList.remove('attention');
   if (state.tapMissed) {
-    hint.textContent = 'Semua Peserta sudah punya Lokasi Rumah. Tekan "Pilih" pada salah satu Peserta dulu, lalu ketuk peta.';
+    hintText.textContent = 'Semua Peserta sudah punya Lokasi Rumah. Tekan "Pilih" pada salah satu Peserta dulu, lalu ketuk peta.';
     void hint.offsetWidth; // restart the CSS animation
     hint.classList.add('attention');
   } else {
-    hint.textContent = targetIndex >= 0
+    hintText.textContent = targetIndex >= 0
       ? `Ketuk peta untuk menaruh Lokasi Rumah ${namaPeserta(state.peserta[targetIndex].name, targetIndex)}.`
       : 'Geser pin untuk memindah Lokasi Rumah, atau tekan "Pilih" lalu ketuk peta.';
   }
