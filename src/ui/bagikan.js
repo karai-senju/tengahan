@@ -14,7 +14,8 @@ foot.innerHTML = `
   </div>`;
 const tombol = foot.querySelector('.bagikan-tombol');
 
-const toast = Object.assign(document.createElement('p'), { className: 'bagikan-toast', hidden: true });
+// Always in the tree (empty while idle) so screen readers announce the text when it is filled in.
+const toast = Object.assign(document.createElement('p'), { className: 'bagikan-toast' });
 toast.setAttribute('role', 'status');
 const dialog = document.createElement('dialog');
 dialog.className = 'bagikan-dialog';
@@ -27,16 +28,17 @@ dialog.innerHTML = `
     <input class="bagikan-link" type="text" readonly aria-label="Link Bagikan">
     <button class="bagikan-salin" type="button">Salin</button>
   </div>`;
-document.body.append(toast, dialog);
+foot.append(toast); // above the button, inside the sticky footer (see bagikan.css)
+document.body.append(dialog);
 const field = dialog.querySelector('.bagikan-link');
 
 let state;
 let timer;
 function tampilkanToast() {
   toast.innerHTML = `${icon('check')}Link Bagikan sudah disalin.`;
-  toast.hidden = false;
+  toast.classList.add('show');
   clearTimeout(timer);
-  timer = setTimeout(() => { toast.hidden = true; }, 3500);
+  timer = setTimeout(() => { toast.classList.remove('show'); toast.textContent = ''; }, 3500);
 }
 
 async function bagikan() {
@@ -77,7 +79,7 @@ onChange((next) => {
 if (linkRusak) {
   history.replaceState(null, '', location.pathname + location.search);
   header.insertAdjacentHTML('afterend', `
-    <p class="alert danger" role="alert">${icon('alert')}<span><b>Link ini tidak bisa dibuka.</b> Mungkin terpotong waktu disalin. Minta temanmu membagikan ulang, atau langsung buat tengahan sendiri di bawah.</span></p>`);
+    <p class="alert danger" role="alert">${icon('alert')}<span><b>Link ini tidak bisa dibuka.</b> Mungkin terpotong waktu disalin. Minta temanmu membagikan ulang, atau langsung isi Lokasi Rumah kalian di bawah.</span></p>`);
 }
 
 // A Link Bagikan opened in a tab already showing Tengahan only changes the hash.
