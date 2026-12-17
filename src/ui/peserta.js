@@ -1,7 +1,7 @@
 // Peserta form: one row per Peserta, "Tambah orang" and the hint line.
 import { onChange, addPeserta, removePeserta, setName, selectPeserta } from '../app.js';
 import { icon } from './icons.js';
-import { canAddPeserta, canRemovePeserta, namaPeserta } from '../core.js';
+import { MAX_PESERTA, canAddPeserta, canRemovePeserta, namaPeserta } from '../core.js';
 
 const list = document.getElementById('peserta-list');
 const tambah = document.getElementById('tambah-orang');
@@ -56,7 +56,6 @@ onChange((state) => {
     row.num.textContent = i + 1;
     row.status.classList.toggle('good', !!p.lokasiRumah);
     row.pilih.setAttribute('aria-pressed', String(selected));
-    row.pilih.textContent = selected ? 'Dipilih' : 'Pilih';
     row.pilih.setAttribute('aria-label', `Pilih ${nama} untuk ditaruh di peta`);
     row.input.placeholder = `${namaPeserta('', i)} (opsional)`;
     row.input.setAttribute('aria-label', `Nama ${namaPeserta('', i)} (opsional)`);
@@ -68,7 +67,7 @@ onChange((state) => {
     row.hapus.setAttribute('aria-label', `Hapus ${nama}`);
   });
   tambah.disabled = !canAddPeserta(count);
-  tambah.innerHTML = tambah.disabled ? 'Maksimal 5 orang' : `${icon('plus')}Tambah orang`;
+  tambah.innerHTML = tambah.disabled ? `Maksimal ${MAX_PESERTA} orang` : `${icon('plus')}Tambah orang`;
 
   const targetIndex = state.peserta.findIndex((p) => p.id === state.tapTargetId);
   hint.classList.remove('attention');

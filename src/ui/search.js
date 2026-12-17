@@ -83,7 +83,7 @@ function addRow(id, li) {
     const mine = abort;
     const r = await searchAddress(q, { signal: mine.signal });
     if (mine.signal.aborted) return; // stale
-    row.say(r.ok ? (r.results.length ? '' : ERRORS.failed) : ERRORS[r.error], true);
+    row.say(r.ok ? (r.results.length ? '' : ERRORS.failed) : ERRORS[r.error], !r.ok ? r.error === 'failed' : true);
     (r.ok ? r.results : []).forEach((place, j) => {
       const [head, ...rest] = place.label.split(', ');
       const item = document.createElement('li');
@@ -98,6 +98,8 @@ function addRow(id, li) {
     input.setAttribute('aria-expanded', String(saran.children.length > 0));
   }, DEBOUNCE_MS);
   input.addEventListener('input', () => { abort?.abort(); search(); });
+  saran.addEventListener('mousedown', (e) => e.preventDefault()); // a click picks without blurring the input
+  input.addEventListener('focusout', (e) => { if (!saran.contains(e.relatedTarget)) close(); });
   input.addEventListener('keydown', (e) => {
     const open = saran.children.length > 0;
     if (e.key === 'ArrowDown' && open) { e.preventDefault(); highlight(active + 1); }
@@ -108,11 +110,11 @@ function addRow(id, li) {
 
   gps.addEventListener('click', () => {
     row.say('');
-    if (!navigator.geolocation) { row.say(GEO_ERRORS[2], true); return; }
+    if (!navigator.geolocation) { row.say(GEO_ERRORS[2]); return; }
     row.say('Mencari lokasi kamu…');
     navigator.geolocation.getCurrentPosition(
       (pos) => { row.say(''); close(); setLokasiRumah(id, { lat: pos.coords.latitude, lon: pos.coords.longitude }); },
-      (err) => row.say(GEO_ERRORS[err.code] ?? GEO_ERRORS[2], true),
+      (err) => row.say(GEO_ERRORS[err.code] ?? GEO_ERRORS[2], err.code === 1),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   });
@@ -131,7 +133,7 @@ function reverse(id, loc) {
     const row = rows.get(id);
     if (abort.signal.aborted || !row) return;
     row.input.value = r.ok ? r.label : '';
-    row.say(r.ok ? '' : ERRORS[r.error], true);
+    row.say(r.ok || r.error === 'failed' ? '' : ERRORS[r.error]); // the pin is placed: never an input error
     row.close();
   }, DEBOUNCE_MS));
 }
