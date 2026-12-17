@@ -13,13 +13,17 @@ body.readonly #hint,
 body.readonly [aria-labelledby="peserta-judul"],
 body.readonly .waktu-catatan { display: none; }
 
+/* Sits just above the sticky footer's button, so it never covers "Bagikan" or its note. Always rendered; shown by class. */
 .bagikan-toast {
-  position: fixed; z-index: 30; left: var(--s4); right: var(--s4); bottom: var(--s4);
+  position: absolute; z-index: 30; left: 0; right: 0; bottom: calc(100% + var(--s2));
   display: flex; gap: var(--s2); align-items: center; padding: var(--s3) var(--s4);
   border-radius: var(--r-s); background: var(--ink); color: var(--on-ink);
   box-shadow: var(--shadow-pop); font-weight: 700;
+  transition: opacity .15s ease;
 }
-.bagikan-toast[hidden] { display: none; }
+.bagikan-toast:not(.show) { opacity: 0; pointer-events: none; }
+.bagikan-toast.show { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .bagikan-toast { transition: none; } }
 
 /* Phone: slides up from the bottom. Laptop: centred. */
 .bagikan-dialog {
@@ -41,7 +45,6 @@ body.readonly .waktu-catatan { display: none; }
 @keyframes bagikan-naik { from { transform: translateY(24px); opacity: 0; } }
 
 @media (min-width: 768px) {
-  .bagikan-toast { left: auto; width: 360px; }
   .bagikan-dialog { width: 440px; margin: auto; border-radius: var(--r-l); }
   .bagikan-dialog[open] { animation: none; }
   body.readonly .panel { width: 480px; }
