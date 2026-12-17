@@ -24,7 +24,7 @@ const PESAN_ERROR = {
 
 const section = document.getElementById('places');
 section.innerHTML = `
-  <h2>Tempat Nongkrong</h2>
+  <h2 tabindex="-1">Tempat Nongkrong</h2>
   <div class="filter" role="group" aria-label="Filter jenis tempat">
     <button type="button" data-filter="semua">Semua</button>
     <button type="button" data-filter="kafe">Kafe</button>
@@ -64,7 +64,7 @@ function show(text, { kind = 'note', title = '', icon: ic = 'pin' } = {}) {
     note: `<p class="note">${t}</p>`,
     loading: `<p class="note loading"><span class="spin" aria-hidden="true"></span>${t}</p>`,
     warn: `<div class="alert warn">${icon('pin')}<div class="body">${t}</div></div>`,
-    error: `<div class="alert danger" role="alert">${icon('alert')}<div class="body">${t}<button class="coba-lagi" type="button">${icon('refresh', 'sm')}Coba lagi</button></div></div>`,
+    error: `<div class="alert danger">${icon('alert')}<div class="body">${t}<button class="coba-lagi" type="button">${icon('refresh', 'sm')}Coba lagi</button></div></div>`,
     empty: `<div class="empty">${icon(ic)}<b>${esc(title)}</b><span>${t}</span></div>`,
   }[kind];
 }
@@ -118,7 +118,7 @@ function render() {
     return show(`Belum ketemu kafe atau restoran dalam ${radiusKm} km dari Titik Tengah. Coba geser Lokasi Rumah.`,
       { kind: 'empty', icon: 'coffee', title: 'Belum ketemu tempat nongkrong' });
   }
-  const places = filterTempat(all, state.filter);
+  const places = filterTempat(all, state.filter).filter((p) => Object.hasOwn(JENIS, p.type));
   const lines = [];
   const step = RADIUS_KM.indexOf(radiusKm);
   const melebar = step > 0 ? `Tidak ada tempat dalam ${RADIUS_KM[step - 1]} km, menampilkan dalam ${radiusKm} km.` : '';
@@ -138,15 +138,20 @@ function render() {
 }
 
 function addPlace(p) {
+  if (!Object.hasOwn(JENIS, p.type)) return; // type comes from a third-party server: never trust it in markup
   const li = document.createElement('li');
   li.className = `place ${p.type}`;
   const pilih = document.createElement('button');
   pilih.type = 'button';
   pilih.className = 'place-pilih';
-  pilih.innerHTML = `<span class="place-kepala"><span class="place-nama"></span>
-    <span class="badge ${p.type}">${icon(IKON[p.type])}${JENIS[p.type]}</span></span>
-    <span class="place-info">${jarak(p.jarakKm)} dari Titik Tengah</span>`;
+  pilih.innerHTML = `<span class="place-kepala"><span class="place-nama"></span><span class="badge"></span></span>
+    <span class="place-info"></span>`;
   pilih.querySelector('.place-nama').textContent = p.name;
+  const badge = pilih.querySelector('.badge');
+  badge.classList.add(p.type);
+  badge.insertAdjacentHTML('afterbegin', icon(IKON[p.type]));
+  badge.append(JENIS[p.type]);
+  pilih.querySelector('.place-info').textContent = `${jarak(p.jarakKm)} dari Titik Tengah`;
   const gmaps = document.createElement('a');
   gmaps.className = 'gmaps';
   gmaps.href = googleMapsUrl(p);
@@ -201,6 +206,7 @@ function highlight(id) {
 
 status.addEventListener('click', (e) => {
   if (!e.target.closest('.coba-lagi')) return;
+  if (e.detail === 0) section.querySelector('h2').focus(); // keyboard press: the button is about to be replaced
   const wait = Math.ceil((pausedUntil - Date.now()) / 1000);
   loading(wait > 0 ? `Layanan peta masih sibuk. Mencoba lagi dalam ${wait} detik…` : MENCARI);
   schedule(0);

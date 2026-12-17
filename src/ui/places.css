@@ -32,7 +32,7 @@
 
 .skel {
   height: 132px; border-radius: var(--r);
-  background: linear-gradient(90deg, var(--surface-2), #fff, var(--surface-2)); background-size: 200% 100%;
+  background: linear-gradient(90deg, var(--surface-2), var(--surface), var(--surface-2)); background-size: 200% 100%;
   animation: places-shimmer 1.4s linear infinite;
 }
 @keyframes places-shimmer { to { background-position: -200% 0; } }
