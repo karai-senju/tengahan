@@ -1,6 +1,7 @@
 // Peserta form: one row per Peserta, "Tambah orang" and the hint line.
 import { onChange, addPeserta, removePeserta, setName, selectPeserta } from '../app.js';
-import { canAddPeserta, canRemovePeserta, namaPeserta } from '../core.js';
+import { icon } from './icons.js';
+import { MAX_PESERTA, canAddPeserta, canRemovePeserta, namaPeserta } from '../core.js';
 
 const list = document.getElementById('peserta-list');
 const tambah = document.getElementById('tambah-orang');
@@ -15,14 +16,18 @@ function addRow(id) {
   const li = document.createElement('li');
   li.className = 'peserta';
   li.innerHTML = `
-    <button class="pilih" type="button" aria-pressed="false">Pilih</button>
+    <div class="pilihwrap">
+      <span class="num" aria-hidden="true"></span>
+      <button class="btn pilih" type="button" aria-pressed="false">Pilih</button>
+    </div>
     <div class="info">
       <input type="text" maxlength="40" autocomplete="off">
-      <span class="status"></span>
+      <p class="status"></p>
     </div>
-    <button class="hapus" type="button">✕</button>`;
+    <button class="hapus" type="button">${icon('x')}</button>`;
   const row = {
     li,
+    num: li.querySelector('.num'),
     pilih: li.querySelector('.pilih'),
     input: li.querySelector('input'),
     status: li.querySelector('.status'),
@@ -48,17 +53,21 @@ onChange((state) => {
     const nama = namaPeserta(p.name, i);
     const selected = state.selectedId === p.id;
     row.li.classList.toggle('selected', selected);
+    row.num.textContent = i + 1;
+    row.status.classList.toggle('good', !!p.lokasiRumah);
     row.pilih.setAttribute('aria-pressed', String(selected));
-    row.pilih.textContent = selected ? 'Dipilih' : 'Pilih';
     row.pilih.setAttribute('aria-label', `Pilih ${nama} untuk ditaruh di peta`);
     row.input.placeholder = `${namaPeserta('', i)} (opsional)`;
     row.input.setAttribute('aria-label', `Nama ${namaPeserta('', i)} (opsional)`);
     if (row.input.value !== p.name) row.input.value = p.name;
-    row.status.textContent = p.lokasiRumah ? 'Lokasi Rumah sudah dipasang' : 'Belum ada Lokasi Rumah';
+    row.status.innerHTML = p.lokasiRumah
+      ? `${icon('check', 'sm')}Lokasi Rumah sudah dipasang`
+      : `${icon('pin', 'sm')}Belum ada Lokasi Rumah`;
     row.hapus.disabled = !canRemovePeserta(count);
     row.hapus.setAttribute('aria-label', `Hapus ${nama}`);
   });
   tambah.disabled = !canAddPeserta(count);
+  tambah.innerHTML = tambah.disabled ? `Maksimal ${MAX_PESERTA} orang` : `${icon('plus')}Tambah orang`;
 
   const targetIndex = state.peserta.findIndex((p) => p.id === state.tapTargetId);
   hint.classList.remove('attention');

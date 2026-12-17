@@ -1,6 +1,7 @@
 // Address search, "Pakai lokasi saya" and reverse lookup, added to each Peserta row.
 import { onChange, setLokasiRumah } from '../app.js';
 import { namaPeserta } from '../core.js';
+import { icon } from './icons.js';
 import { searchAddress, reverseAddress } from '../data/photon.js';
 
 const MIN_CHARS = 3;
@@ -8,26 +9,13 @@ const DEBOUNCE_MS = 400; // keeps typing within Photon's fair use
 const ERRORS = {
   offline: 'Tidak ada internet. Coba lagi nanti.',
   busy: 'Layanan alamat sedang sibuk. Coba lagi sebentar lagi.',
-  failed: 'Alamat tidak ditemukan. Coba kata lain, atau ketuk peta.',
+  failed: 'Alamat tidak ditemukan. Coba tulis nama jalan atau daerahnya saja, atau tekan “Pilih” lalu ketuk peta.',
 };
 const GEO_ERRORS = {
-  1: 'Izin lokasi ditolak. Ketik alamat atau ketuk peta saja.',
+  1: 'Izin lokasi ditolak. Ketik alamat kamu di atas, atau izinkan lokasi di pengaturan browser.',
   2: 'Lokasi tidak tersedia. Ketik alamat atau ketuk peta saja.',
   3: 'Lokasi terlalu lama didapat. Ketik alamat atau ketuk peta saja.',
 };
-
-const style = document.createElement('style');
-style.textContent = `
-.alamat { display: grid; gap: 4px; margin-top: 4px; }
-.alamat input { width: 100%; padding: 0 10px; border: 1px solid #c7ccd1; border-radius: 8px; }
-.alamat .lokasi-saya { justify-self: start; }
-.alamat .saran { list-style: none; margin: 0; padding: 0; border: 1px solid #c7ccd1; border-radius: 8px; background: #fff; }
-.alamat .saran:empty { display: none; }
-.alamat .saran button { width: 100%; min-height: 44px; border: 0; border-radius: 0; text-align: left; font-size: 0.9rem; }
-.alamat .saran li + li button { border-top: 1px solid #e4e7eb; }
-.alamat .pesan { margin: 0; font-size: 0.85rem; color: #b03a15; }
-.alamat .pesan:empty { display: none; }`;
-document.head.append(style);
 
 const list = document.getElementById('peserta-list');
 const rows = new Map(); // Peserta id -> {input, saran, pesan}
@@ -39,50 +27,94 @@ const same = (a, b) => a && b && a.lat === b.lat && a.lon === b.lon;
 const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 
 function addRow(id, li) {
-  const box = document.createElement('div');
-  box.className = 'alamat';
-  box.innerHTML = `
-    <input type="text" class="alamat-input" autocomplete="off" placeholder="Ketik alamat…">
-    <ul class="saran"></ul>
-    <p class="pesan" role="status"></p>
-    <button type="button" class="lokasi-saya">📍 Pakai lokasi saya</button>`;
-  li.querySelector('.info').append(box);
-  const row = { input: box.querySelector('input'), saran: box.querySelector('.saran'), pesan: box.querySelector('.pesan') };
+  const info = li.querySelector('.info');
+  const uid = `saran-${id}`;
+  const input = Object.assign(document.createElement('input'), { type: 'text', className: 'alamat-input', placeholder: 'Ketik alamat…', autocomplete: 'off' });
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', uid);
+  const saran = Object.assign(document.createElement('ul'), { id: uid, className: 'saran' });
+  saran.setAttribute('role', 'listbox');
+  saran.setAttribute('aria-label', 'Saran alamat');
+  const pesan = Object.assign(document.createElement('p'), { className: 'pesan' }); // plain status
+  pesan.setAttribute('role', 'status');
+  const galat = Object.assign(document.createElement('p'), { className: 'galat' }); // errors
+  galat.setAttribute('role', 'alert');
+  const gps = document.createElement('button');
+  gps.type = 'button';
+  gps.className = 'btn lokasi-saya';
+  gps.innerHTML = `${icon('locate')}Pakai lokasi saya`;
+  info.querySelector('input').after(input, saran);
+  info.append(pesan, galat, gps);
+  const row = { input, saran, pesan, galat };
   let abort;
+  let active = -1;
+
+  const highlight = (i) => {
+    const items = [...saran.children];
+    active = items.length ? (i + items.length) % items.length : -1;
+    items.forEach((el, j) => el.classList.toggle('on', j === active));
+    if (active >= 0) input.setAttribute('aria-activedescendant', items[active].id); else input.removeAttribute('aria-activedescendant');
+    items[active]?.scrollIntoView?.({ block: 'nearest' });
+  };
+  const close = () => { saran.replaceChildren(); active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); };
+  row.close = close;
+  row.say = (text, isError = false) => {
+    pesan.textContent = isError ? '' : text;
+    galat.innerHTML = isError && text ? `${icon('alert', 'sm')}<span>${text}</span>` : '';
+    if (isError && text) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid');
+  };
+  const pick = (place) => {
+    const loc = { lat: place.lat, lon: place.lon };
+    known.set(id, loc);
+    input.value = place.label;
+    close();
+    row.say('');
+    setLokasiRumah(id, loc);
+  };
 
   const search = debounce(async () => {
     abort?.abort();
-    const q = row.input.value.trim();
-    row.saran.replaceChildren();
-    if (q.length < MIN_CHARS) { row.pesan.textContent = ''; return; }
+    const q = input.value.trim();
+    close();
+    if (q.length < MIN_CHARS) { row.say(''); return; }
     abort = new AbortController();
     const mine = abort;
     const r = await searchAddress(q, { signal: mine.signal });
     if (mine.signal.aborted) return; // stale
-    row.pesan.textContent = r.ok ? (r.results.length ? '' : ERRORS.failed) : ERRORS[r.error];
-    for (const place of r.ok ? r.results : []) {
+    row.say(r.ok ? (r.results.length ? '' : ERRORS.failed) : ERRORS[r.error], !r.ok ? r.error === 'failed' : true);
+    (r.ok ? r.results : []).forEach((place, j) => {
+      const [head, ...rest] = place.label.split(', ');
       const item = document.createElement('li');
-      const btn = Object.assign(document.createElement('button'), { type: 'button', textContent: place.label });
-      btn.addEventListener('click', () => {
-        const loc = { lat: place.lat, lon: place.lon };
-        known.set(id, loc);
-        row.input.value = place.label;
-        row.saran.replaceChildren();
-        setLokasiRumah(id, loc);
-      });
-      item.append(btn);
-      row.saran.append(item);
-    }
+      item.id = `${uid}-${j}`;
+      item.setAttribute('role', 'option');
+      item.innerHTML = '<b></b><span></span>';
+      item.firstChild.textContent = head;
+      item.lastChild.textContent = rest.join(', ');
+      item.addEventListener('click', () => { pick(place); input.focus(); });
+      saran.append(item);
+    });
+    input.setAttribute('aria-expanded', String(saran.children.length > 0));
   }, DEBOUNCE_MS);
-  row.input.addEventListener('input', () => { abort?.abort(); search(); });
+  input.addEventListener('input', () => { abort?.abort(); search(); });
+  saran.addEventListener('mousedown', (e) => e.preventDefault()); // a click picks without blurring the input
+  input.addEventListener('focusout', (e) => { if (!saran.contains(e.relatedTarget)) close(); });
+  input.addEventListener('keydown', (e) => {
+    const open = saran.children.length > 0;
+    if (e.key === 'ArrowDown' && open) { e.preventDefault(); highlight(active + 1); }
+    else if (e.key === 'ArrowUp' && open) { e.preventDefault(); highlight(active < 0 ? -1 : active - 1); }
+    else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); saran.children[active].click(); }
+    else if (e.key === 'Escape' && open) { e.preventDefault(); close(); }
+  });
 
-  box.querySelector('.lokasi-saya').addEventListener('click', () => {
-    row.pesan.textContent = '';
-    if (!navigator.geolocation) { row.pesan.textContent = GEO_ERRORS[2]; return; }
-    row.pesan.textContent = 'Mencari lokasi kamu…';
+  gps.addEventListener('click', () => {
+    row.say('');
+    if (!navigator.geolocation) { row.say(GEO_ERRORS[2]); return; }
+    row.say('Mencari lokasi kamu…');
     navigator.geolocation.getCurrentPosition(
-      (pos) => { row.pesan.textContent = ''; row.saran.replaceChildren(); setLokasiRumah(id, { lat: pos.coords.latitude, lon: pos.coords.longitude }); },
-      (err) => { row.pesan.textContent = GEO_ERRORS[err.code] ?? GEO_ERRORS[2]; },
+      (pos) => { row.say(''); close(); setLokasiRumah(id, { lat: pos.coords.latitude, lon: pos.coords.longitude }); },
+      (err) => row.say(GEO_ERRORS[err.code] ?? GEO_ERRORS[2], err.code === 1),
       { enableHighAccuracy: true, timeout: 10000 },
     );
   });
@@ -101,8 +133,8 @@ function reverse(id, loc) {
     const row = rows.get(id);
     if (abort.signal.aborted || !row) return;
     row.input.value = r.ok ? r.label : '';
-    row.pesan.textContent = r.ok ? '' : ERRORS[r.error];
-    row.saran.replaceChildren();
+    row.say(r.ok || r.error === 'failed' ? '' : ERRORS[r.error]); // the pin is placed: never an input error
+    row.close();
   }, DEBOUNCE_MS));
 }
 
